@@ -112,6 +112,7 @@
     <h2>Student Panel</h2>
     <a href="#" onclick="showDashboard()">Profile</a>
     <a href="#" onclick="showTimetable()">Timetable</a>
+    <a href="#" onclick="showAttendance()">Attendance</a>
     <a href="#" onclick="showAssignments()">Assignments</a>
     <a href="#" onclick="showNotifications()">Notifications</a>
     <a href="{% url 'logout' %}">Logout</a>
@@ -148,53 +149,45 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <tr>
-                        <td><b>Monday</b></td>
-                        <td>Math</td>
-                        <td>Physics</td>
-                        <td>Chemistry</td>
-                        <td>English</td>
-                        <td>Biology</td>
-                        <td>History</td>
-                    </tr>
-                    <tr>
-                        <td><b>Tuesday</b></td>
-                        <td>English</td>
-                        <td>Math</td>
-                        <td>Computer</td>
-                        <td>Physics</td>
-                        <td>Chemistry</td>
-                        <td>PE</td>
-                    </tr>
-                    <tr>
-                        <td><b>Wednesday</b></td>
-                        <td>Biology</td>
-                        <td>Math</td>
-                        <td>History</td>
-                        <td>English</td>
-                        <td>Physics</td>
-                        <td>Computer</td>
-                    </tr>
-                    <tr>
-                        <td><b>Thursday</b></td>
-                        <td>Chemistry</td>
-                        <td>Biology</td>
-                        <td>Math</td>
-                        <td>History</td>
-                        <td>English</td>
-                        <td>Physics</td>
-                    </tr>
-                    <tr>
-                        <td><b>Friday</b></td>
-                        <td>PE</td>
-                        <td>Computer</td>
-                        <td>Math</td>
-                        <td>English</td>
-                        <td>Physics</td>
-                        <td>Chemistry</td>
-                    </tr>
+                    {% for day in "Monday,Tuesday,Wednesday,Thursday,Friday"|slice:":" %}
+                        <!-- This is a placeholder since Django templates don't easily allow dynamic day filtering without custom tags.
+                             We will inject the timetable via JavaScript to make it easier, similar to the HOD dashboard. -->
+                    {% endfor %}
                 </tbody>
             </table>
+        </div>
+    </div>
+
+    <!-- ATTENDANCE SECTION -->
+    <div id="attendanceSection" style="display:none;">
+        <h1>Attendance Documents</h1>
+
+        <div class="card">
+            <h3>Documents Uploaded by Teachers for {{ user_class }}</h3>
+            {% if attendance_docs %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Subject</th>
+                        <th>Uploaded On</th>
+                        <th>Document</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for doc in attendance_docs %}
+                    <tr>
+                        <td>{{ doc.date }}</td>
+                        <td>{{ doc.subject }}</td>
+                        <td>{{ doc.uploaded_at|date:"M d, Y" }}</td>
+                        <td><a href="{{ doc.document.url }}" target="_blank" class="download-btn" style="text-decoration: none; font-size: 14px; padding: 5px 10px;">Download</a></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p>No attendance documents available for your class.</p>
+            {% endif %}
         </div>
     </div>
 
@@ -202,16 +195,45 @@
     <div id="assignmentsSection" style="display:none;">
         <h1>Assignments</h1>
 
-        <div class="card" style="text-align:center;">
-            <h3>Download Assignment PDF</h3>
-            <button class="download-btn">Download PDF</button>
-        </div>
-
-        <div class="card" style="text-align:center;">
-            <h3>Upload Your Assignment</h3>
-            <input type="file" accept="application/pdf" id="uploadAssignment">
-            <br>
-            <button class="upload-btn" onclick="uploadAssignment()">Upload PDF</button>
+        <div class="card">
+            <h3>Pending Assignments for {{ user_class }}</h3>
+            {% if assignments %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Subject</th>
+                        <th>Title</th>
+                        <th>Due Date</th>
+                        <th>Question File</th>
+                        <th>Your Submission</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for assign in assignments %}
+                    <tr>
+                        <td>{{ assign.subject }}</td>
+                        <td>{{ assign.title }}</td>
+                        <td>{{ assign.due_date }}</td>
+                        <td><a href="{{ assign.question_doc.url }}" target="_blank" class="download-btn" style="text-decoration: none; font-size: 14px; padding: 5px 10px;">Download PDF</a></td>
+                        <td>
+                            {% if assign.id in submitted_assignment_ids %}
+                                <span style="color: green; font-weight: bold;">Submitted</span>
+                            {% else %}
+                                <form action="{% url 'submit_assignment' %}" method="POST" enctype="multipart/form-data" style="display: inline-block;">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="assignment_id" value="{{ assign.id }}">
+                                    <input type="file" accept="application/pdf" name="submission_doc" required style="max-width: 150px;">
+                                    <button type="submit" class="upload-btn" style="padding: 5px 10px; font-size: 14px;">Submit</button>
+                                </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p>No assignments posted yet.</p>
+            {% endif %}
         </div>
     </div>
 
@@ -230,6 +252,43 @@
 </div>
 
 <script>
+let timetableData = {}; 
+
+// Initialize timetableData from Django context
+{% for entry in timetable %}
+    timetableData["{{ entry.day }}"] = {
+        1: "{{ entry.period1|escapejs }}",
+        2: "{{ entry.period2|escapejs }}",
+        3: "{{ entry.period3|escapejs }}",
+        4: "{{ entry.period4|escapejs }}",
+        5: "{{ entry.period5|escapejs }}",
+        6: "{{ entry.period6|escapejs }}"
+    };
+{% endfor %}
+
+function renderStudentTimetable() {
+    const tbody = document.querySelector("#timetableSection tbody");
+    tbody.innerHTML = "";
+    const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
+    
+    days.forEach(day => {
+        const tr = document.createElement("tr");
+        const tdDay = document.createElement("td");
+        tdDay.innerHTML = "<b>" + day + "</b>";
+        tr.appendChild(tdDay);
+        
+        for (let p = 1; p <= 6; p++) {
+            const tdPeriod = document.createElement("td");
+            tdPeriod.textContent = (timetableData[day] && timetableData[day][p]) || "-";
+            tr.appendChild(tdPeriod);
+        }
+        tbody.appendChild(tr);
+    });
+}
+
+// Call initially to render the table
+renderStudentTimetable();
+
 function showDashboard() {
     hideAllSections();
     document.getElementById("dashboardSection").style.display = "block";
@@ -238,6 +297,11 @@ function showDashboard() {
 function showTimetable() {
     hideAllSections();
     document.getElementById("timetableSection").style.display = "block";
+}
+
+function showAttendance() {
+    hideAllSections();
+    document.getElementById("attendanceSection").style.display = "block";
 }
 
 function showAssignments() {
@@ -253,23 +317,9 @@ function showNotifications() {
 function hideAllSections() {
     document.getElementById("dashboardSection").style.display = "none";
     document.getElementById("timetableSection").style.display = "none";
+    document.getElementById("attendanceSection").style.display = "none";
     document.getElementById("assignmentsSection").style.display = "none";
     document.getElementById("notificationsSection").style.display = "none";
-}
-
-function uploadAssignment() {
-    const fileInput = document.getElementById("uploadAssignment");
-    if(fileInput.files.length === 0){
-        alert("Please select a PDF to upload.");
-        return;
-    }
-    const fileName = fileInput.files[0].name;
-    alert("Assignment uploaded: " + fileName);
-
-    const notificationsList = document.getElementById("notificationsList");
-    const newNotification = document.createElement("li");
-    newNotification.textContent = "You have successfully submitted: " + fileName;
-    notificationsList.appendChild(newNotification);
 }
 </script>
 

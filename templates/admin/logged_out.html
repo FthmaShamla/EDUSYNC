@@ -1,0 +1,18 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+
+{% block content %}
+<div style="text-align: center; margin-top: 50px;">
+    <h2>{% trans 'Logged out' %}</h2>
+    <p>{% trans 'You have successfully logged out. This window will now close.' %}</p>
+    <p>If the window does not close automatically, you may close it safely.</p>
+</div>
+
+<script>
+    setTimeout(function() {
+        window.close();
+        // Some browsers block window.close() on tabs they didn't open.
+        // As a fallback, we redirect to a plain blank string or simply let the message rest.
+    }, 1000);
+</script>
+{% endblock %}

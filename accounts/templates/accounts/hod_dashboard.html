@@ -106,7 +106,7 @@
     <a href="#" onclick="showDashboard()">Dashboard</a>
     <a href="#" onclick="showTimetable()">Timetable</a>
     <a href="#" onclick="showNotifications()">Notifications</a>
-    <a href="#">Logout</a>
+    <a href="{% url 'logout' %}">Logout</a>
 </div>
 
 <div class="main">
@@ -120,6 +120,36 @@
             <p>Total Teachers: 10</p>
             <p>Total Students: 120</p>
             <p>Pending Tasks: 3</p>
+        </div>
+
+        <div class="card">
+            <h3>Recent Student Attendance Uploads</h3>
+            {% if attendance_docs %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Class</th>
+                        <th>Subject</th>
+                        <th>Uploaded By</th>
+                        <th>Document</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for doc in attendance_docs|slice:":5" %}
+                    <tr>
+                        <td>{{ doc.date }}</td>
+                        <td>{{ doc.student_class }}</td>
+                        <td>{{ doc.subject }}</td>
+                        <td>{{ doc.teacher.first_name }} {{ doc.teacher.last_name }}</td>
+                        <td><a href="{{ doc.document.url }}" target="_blank" style="color: blue; text-decoration: underline;">View</a></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p>No attendance documents uploaded yet.</p>
+            {% endif %}
         </div>
 
         <div class="card">
@@ -171,6 +201,7 @@
                         <!-- Rows will be generated dynamically -->
                     </tbody>
                 </table>
+                <button class="send-btn" id="saveTimetableBtn" style="margin-top: 15px;">Save Timetable</button>
             </div>
         </div>
     </div>
@@ -192,7 +223,22 @@
 
 <script>
 let notifications = ["Welcome to HOD Dashboard!"];
-let timetableData = {}; // store subjects for each class
+let timetableData = {}; 
+
+// Initialize timetableData from Django context
+{% for entry in timetable %}
+    if (!timetableData["{{ entry.class_name }}"]) {
+        timetableData["{{ entry.class_name }}"] = {};
+    }
+    timetableData["{{ entry.class_name }}"]["{{ entry.day }}"] = {
+        1: "{{ entry.period1|escapejs }}",
+        2: "{{ entry.period2|escapejs }}",
+        3: "{{ entry.period3|escapejs }}",
+        4: "{{ entry.period4|escapejs }}",
+        5: "{{ entry.period5|escapejs }}",
+        6: "{{ entry.period6|escapejs }}"
+    };
+{% endfor %}
 
 function showDashboard() {
     hideAllSections();
@@ -248,6 +294,7 @@ function showClassButtons() {
 function showClassTimetable(className) {
     document.getElementById("timetableTable").style.display = "block";
     document.getElementById("timetableTitle").textContent = "Timetable for " + className;
+    document.getElementById("saveTimetableBtn").onclick = function() { saveTimetable(className); };
 
     const tbody = document.getElementById("timetableBody");
     tbody.innerHTML = "";
@@ -262,7 +309,10 @@ function showClassTimetable(className) {
         for(let p=1; p<=6; p++){
             const tdPeriod = document.createElement("td");
             const subject = (timetableData[className] && timetableData[className][days[i]] && timetableData[className][days[i]][p]) || "";
-            tdPeriod.innerHTML = subject + "<br><button class='period-btn' onclick='editSubject(\""+className+"\",\""+days[i]+"\","+p+")'>Add/Edit</button>";
+            tdPeriod.id = `cell-${className}-${days[i]}-${p}`;
+            tdPeriod.innerHTML = `<span id="text-${className}-${days[i]}-${p}">${subject}</span>
+            <br>
+            <button class='period-btn' id="btn-${className}-${days[i]}-${p}" onclick='editSubject(\"${className}\",\"${days[i]}\",${p})'>Edit</button>`;
             tr.appendChild(tdPeriod);
         }
 
@@ -270,15 +320,69 @@ function showClassTimetable(className) {
     }
 }
 
+const subjectOptions = [
+    "Maths", "Physics", "Chemistry", "English", "IIT", "PSP", 
+    "PIC", "CO", "CCN", "OOP", "Free"
+];
+
 function editSubject(className, day, period) {
     const currentSubject = (timetableData[className] && timetableData[className][day] && timetableData[className][day][period]) || "";
-    const newSubject = prompt("Enter subject for " + className + " - " + day + " Period " + period, currentSubject);
-    if(newSubject !== null){
-        if(!timetableData[className]) timetableData[className] = {};
-        if(!timetableData[className][day]) timetableData[className][day] = {};
-        timetableData[className][day][period] = newSubject;
-        showClassTimetable(className);
+    
+    // Create dropdown select
+    let selectHTML = `<select id="select-${className}-${day}-${period}" onchange="saveSubject('${className}', '${day}', ${period})" style="padding:5px;">`;
+    selectHTML += `<option value="">--Select--</option>`;
+    subjectOptions.forEach(subj => {
+        const selected = (subj === currentSubject) ? "selected" : "";
+        selectHTML += `<option value="${subj}" ${selected}>${subj}</option>`;
+    });
+    selectHTML += `</select>`;
+    
+    // Replace text and button with dropdown
+    const textSpan = document.getElementById(`text-${className}-${day}-${period}`);
+    const editBtn = document.getElementById(`btn-${className}-${day}-${period}`);
+    
+    textSpan.innerHTML = selectHTML;
+    editBtn.style.display = "none";
+}
+
+function saveSubject(className, day, period) {
+    const selectElem = document.getElementById(`select-${className}-${day}-${period}`);
+    const newSubject = selectElem.value;
+    
+    if(!timetableData[className]) timetableData[className] = {};
+    if(!timetableData[className][day]) timetableData[className][day] = {};
+    timetableData[className][day][period] = newSubject;
+    
+    // Fall back to showing the text and edit button
+    showClassTimetable(className);
+}
+
+function saveTimetable(className) {
+    const data = timetableData[className];
+    if (!data) {
+        alert("No data to save.");
+        return;
     }
+
+    fetch("{% url 'hod_timetable_save' %}", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "X-CSRFToken": '{{ csrf_token }}'
+        },
+        body: JSON.stringify({ class_name: className, timetable: data })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.status === "success") {
+            alert("Timetable saved successfully!");
+        } else {
+            alert("Error saving timetable: " + data.message);
+        }
+    })
+    .catch(error => {
+        alert("Network error occurred.");
+    });
 }
 </script>
 

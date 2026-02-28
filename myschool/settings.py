@@ -26,6 +26,7 @@ ALLOWED_HOSTS = []
 
 
 INSTALLED_APPS = [
+    'jazzmin',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -114,3 +115,16 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 MEDIA_URL = '/media/'
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 AUTH_USER_MODEL = 'accounts.CustomUser'
+
+JAZZMIN_SETTINGS = {
+    "site_title": "EduSync Admin",
+    "site_header": "EduSync",
+    "site_brand": "EduSync Administration",
+    "welcome_sign": "Welcome to the EduSync Admin Dashboard",
+    "search_model": ["accounts.CustomUser"],
+    "show_ui_builder": False,
+}
+
+JAZZMIN_UI_TWEAKS = {
+    "theme": "pulse",
+}

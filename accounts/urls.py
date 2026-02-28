@@ -15,4 +15,7 @@ urlpatterns = [
     path('hod_dashboard/', views.hod_dashboard, name='hod_dashboard'),
     path('hod_timetable_save/', views.hod_timetable_save, name='hod_timetable_save'),
     path('student_dashboard/', views.student_dashboard, name='student_dashboard'),
+    path('upload_attendance_doc/', views.upload_attendance_doc, name='upload_attendance_doc'),
+    path('upload_assignment/', views.upload_assignment, name='upload_assignment'),
+    path('submit_assignment/', views.submit_assignment, name='submit_assignment'),
 ]

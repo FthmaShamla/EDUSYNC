@@ -18,6 +18,19 @@ CLASS_CHOICES = [
     ('CPS6', 'CPS6'),
 ]
 
+SUBJECT_CHOICES = [
+    ('Maths', 'Maths'),
+    ('Physics', 'Physics'),
+    ('Chemistry', 'Chemistry'),
+    ('English', 'English'),
+    ('IIT', 'IIT'),
+    ('PSP', 'PSP'),
+    ('PIC', 'PIC'),
+    ('CO', 'CO'),
+    ('CCN', 'CCN'),
+    ('OOP', 'OOP'),
+]
+
 DAYS_OF_WEEK = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"]
 
 
@@ -27,6 +40,7 @@ class CustomUser(AbstractUser):
     reg_no = models.CharField(max_length=20, unique=True, null=True, blank=True)
     staff_id = models.CharField(max_length=20, unique=True, null=True, blank=True)
     student_class = models.CharField(max_length=10, choices=CLASS_CHOICES, null=True, blank=True)
+    teacher_subject = models.CharField(max_length=50, choices=SUBJECT_CHOICES, null=True, blank=True)
 
     def __str__(self):
         return self.username
@@ -60,3 +74,41 @@ class Notification(models.Model):
 
     def __str__(self):
         return f"From {self.sender.username} to {self.receiver.username}"
+
+
+# Attendance Document Model
+class AttendanceDoc(models.Model):
+    teacher = models.ForeignKey(CustomUser, on_delete=models.CASCADE, related_name='attendance_docs')
+    student_class = models.CharField(max_length=10, choices=CLASS_CHOICES)
+    subject = models.CharField(max_length=100)
+    date = models.DateField()
+    document = models.FileField(upload_to='attendance_docs/')
+    uploaded_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.subject} - {self.student_class} ({self.date})"
+
+
+# Assignment Model
+class Assignment(models.Model):
+    teacher = models.ForeignKey(CustomUser, on_delete=models.CASCADE, related_name='assignments')
+    student_class = models.CharField(max_length=10, choices=CLASS_CHOICES)
+    subject = models.CharField(max_length=100)
+    title = models.CharField(max_length=200)
+    question_doc = models.FileField(upload_to='assignments/')
+    due_date = models.DateField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.title} - {self.student_class}"
+
+
+# Assignment Submission Model
+class AssignmentSubmission(models.Model):
+    assignment = models.ForeignKey(Assignment, on_delete=models.CASCADE, related_name='submissions')
+    student = models.ForeignKey(CustomUser, on_delete=models.CASCADE, related_name='submissions')
+    submission_doc = models.FileField(upload_to='submissions/')
+    submitted_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.student.username} - {self.assignment.title}"

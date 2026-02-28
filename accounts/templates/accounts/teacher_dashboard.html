@@ -100,6 +100,7 @@
     <h2>Teacher Dashboard</h2>
     <a href="#" onclick="showDashboard()">My Classes</a>
     <a href="#" onclick="showTimetable()">Timetable</a>
+    <a href="#" onclick="showAttendance()">Attendance</a>
     <a href="#" onclick="showAssignments()">Assignments</a>
     <a href="#" onclick="showNotifications()">Notifications</a>
     <a href="{% url 'logout' %}">Logout</a>
@@ -137,7 +138,22 @@
     <!-- TIMETABLE SECTION -->
     <div id="timetableSection" style="display:none;">
         <h1>Weekly Timetable</h1>
-        <div class="card">
+        
+        <!-- Select Class Button -->
+        <div class="card" style="text-align:center; margin-bottom: 20px;">
+            <select id="classSelector" onchange="showClassTimetable(this.value)" style="padding: 10px; font-size: 16px;">
+                <option value="">-- Select Class --</option>
+                <option value="CPS1">CPS1</option>
+                <option value="CPS2">CPS2</option>
+                <option value="CPS3">CPS3</option>
+                <option value="CPS4">CPS4</option>
+                <option value="CPS5">CPS5</option>
+                <option value="CPS6">CPS6</option>
+            </select>
+        </div>
+
+        <div class="card" id="timetableCard" style="display:none;">
+            <h3 id="timetableTitle"></h3>
             <table>
                 <thead>
                     <tr>
@@ -150,71 +166,178 @@
                         <th>Period 6<br>3:00–4:00</th>
                     </tr>
                 </thead>
-                <tbody>
-                    <tr>
-                        <td><b>Monday</b></td>
-                        <td>CS101</td>
-                        <td>DS</td>
-                        <td>OS</td>
-                        <td>Free</td>
-                        <td>CS Lab</td>
-                        <td>Seminar</td>
-                    </tr>
-                    <tr>
-                        <td><b>Tuesday</b></td>
-                        <td>DS</td>
-                        <td>OS</td>
-                        <td>CS101</td>
-                        <td>Free</td>
-                        <td>Project</td>
-                        <td>Mentoring</td>
-                    </tr>
-                    <tr>
-                        <td><b>Wednesday</b></td>
-                        <td>OS</td>
-                        <td>CS101</td>
-                        <td>DS</td>
-                        <td>Free</td>
-                        <td>Lab</td>
-                        <td>Review</td>
-                    </tr>
-                    <tr>
-                        <td><b>Thursday</b></td>
-                        <td>CS101</td>
-                        <td>DS</td>
-                        <td>OS</td>
-                        <td>Free</td>
-                        <td>CS Lab</td>
-                        <td>Admin</td>
-                    </tr>
-                    <tr>
-                        <td><b>Friday</b></td>
-                        <td>DS</td>
-                        <td>OS</td>
-                        <td>CS101</td>
-                        <td>Free</td>
-                        <td>Project</td>
-                        <td>Meeting</td>
-                    </tr>
+                <tbody id="timetableBody">
+                    <!-- Rows will be generated dynamically -->
                 </tbody>
             </table>
         </div>
     </div>
 
+    <!-- ATTENDANCE SECTION -->
+    <div id="attendanceSection" style="display:none;">
+        <h1>Manage Attendance Documents</h1>
+
+        <div class="card">
+            <h3>Upload Student Attendance (PDF)</h3>
+            <form action="{% url 'upload_attendance_doc' %}" method="POST" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div style="margin-bottom: 10px;">
+                    <label>Class:</label>
+                    <select name="student_class" required style="padding: 5px;">
+                        <option value="">Select Class</option>
+                        <option value="CPS1">CPS1</option>
+                        <option value="CPS2">CPS2</option>
+                        <option value="CPS3">CPS3</option>
+                        <option value="CPS4">CPS4</option>
+                        <option value="CPS5">CPS5</option>
+                        <option value="CPS6">CPS6</option>
+                    </select>
+                </div>
+                <div style="margin-bottom: 10px;">
+                    <label>Subject:</label>
+                    <input type="text" name="subject" value="{{ user.teacher_subject|default:'' }}" required style="padding: 5px;" {% if user.teacher_subject %}readonly{% endif %}>
+                </div>
+                <div style="margin-bottom: 10px;">
+                    <label>Date:</label>
+                    <input type="date" name="date" required style="padding: 5px;">
+                </div>
+                <div style="margin-bottom: 10px;">
+                    <label>Document (PDF):</label>
+                    <input type="file" accept="application/pdf" name="document" required id="uploadAttendance">
+                </div>
+                <button type="submit" class="upload-btn">Upload PDF</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h3>My Uploaded Attendance Documents</h3>
+            {% if attendance_docs %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Class</th>
+                        <th>Subject</th>
+                        <th>Uploaded On</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for doc in attendance_docs %}
+                    <tr>
+                        <td>{{ doc.date }}</td>
+                        <td>{{ doc.student_class }}</td>
+                        <td>{{ doc.subject }}</td>
+                        <td>{{ doc.uploaded_at|date:"M d, Y H:i" }}</td>
+                        <td><a href="{{ doc.document.url }}" target="_blank" style="color: blue; text-decoration: underline;">View / Download</a></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p>No documents uploaded yet.</p>
+            {% endif %}
+        </div>
+    </div>
+
     <!-- ASSIGNMENTS SECTION -->
     <div id="assignmentsSection" style="display:none;">
-        <h1>Assignments</h1>
+        <h1>Manage Assignments</h1>
 
         <div class="card" style="text-align:center;">
             <h3>Upload Assignment Question (PDF)</h3>
-            <input type="file" accept="application/pdf" id="uploadQn">
-            <br>
-            <button class="upload-btn" onclick="uploadQuestion()">Upload PDF</button>
+            <form action="{% url 'upload_assignment' %}" method="POST" enctype="multipart/form-data" style="max-width: 400px; margin: 0 auto; text-align: left;">
+                {% csrf_token %}
+                <div style="margin-bottom: 10px;">
+                    <label>Class:</label>
+                    <select name="student_class" required style="padding: 5px; width: 100%;">
+                        <option value="">Select Class</option>
+                        <option value="CPS1">CPS1</option>
+                        <option value="CPS2">CPS2</option>
+                        <option value="CPS3">CPS3</option>
+                        <option value="CPS4">CPS4</option>
+                        <option value="CPS5">CPS5</option>
+                        <option value="CPS6">CPS6</option>
+                    </select>
+                </div>
+                <div style="margin-bottom: 10px;">
+                    <label>Subject:</label>
+                    <input type="text" name="subject" value="{{ user.teacher_subject|default:'' }}" required style="padding: 5px; width: 100%; box-sizing: border-box;" {% if user.teacher_subject %}readonly{% endif %}>
+                </div>
+                <div style="margin-bottom: 10px;">
+                    <label>Assignment Title:</label>
+                    <input type="text" name="title" required style="padding: 5px; width: 100%; box-sizing: border-box;">
+                </div>
+                <div style="margin-bottom: 10px;">
+                    <label>Due Date:</label>
+                    <input type="date" name="due_date" required style="padding: 5px; width: 100%; box-sizing: border-box;">
+                </div>
+                <div style="margin-bottom: 15px;">
+                    <label>Question Document (PDF):</label><br>
+                    <input type="file" accept="application/pdf" name="question_doc" required style="margin-top: 5px;">
+                </div>
+                <button type="submit" class="upload-btn" style="width: 100%;">Upload Assignment</button>
+            </form>
         </div>
 
-        <div class="card" style="text-align:center;">
-            <h3>View Student Submissions</h3>
-            <button class="upload-btn" onclick="viewSubmissions()">View PDFs</button>
+        <div class="card">
+            <h3>My Assignments Overview</h3>
+            {% if assignments %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Class</th>
+                        <th>Subject</th>
+                        <th>Title</th>
+                        <th>Due Date</th>
+                        <th>Question File</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for assign in assignments %}
+                    <tr>
+                        <td>{{ assign.student_class }}</td>
+                        <td>{{ assign.subject }}</td>
+                        <td>{{ assign.title }}</td>
+                        <td>{{ assign.due_date }}</td>
+                        <td><a href="{{ assign.question_doc.url }}" target="_blank" style="color: blue; text-decoration: underline;">View File</a></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p>You haven't uploaded any assignments yet.</p>
+            {% endif %}
+        </div>
+
+        <div class="card" style="margin-top: 20px;">
+            <h3>Student Submissions</h3>
+            {% if submissions %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Class</th>
+                        <th>Student Name</th>
+                        <th>Assignment Title</th>
+                        <th>Submitted On</th>
+                        <th>Submission File</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for sub in submissions %}
+                    <tr>
+                        <td>{{ sub.student.student_class }}</td>
+                        <td>{{ sub.student.first_name }} {{ sub.student.last_name }} ({{ sub.student.reg_no }})</td>
+                        <td>{{ sub.assignment.title }}</td>
+                        <td>{{ sub.submitted_at|date:"M d, Y H:i" }}</td>
+                        <td><a href="{{ sub.submission_doc.url }}" target="_blank" style="color: blue; text-decoration: underline;">View Submission</a></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p>No student submissions received yet.</p>
+            {% endif %}
         </div>
     </div>
 
@@ -235,6 +358,53 @@ let notifications = [
 
 // Simulate student submissions
 let studentSubmissions = [];
+    
+let timetableData = {}; 
+
+// Initialize timetableData from Django context
+{% for entry in timetable %}
+    if (!timetableData["{{ entry.class_name }}"]) {
+        timetableData["{{ entry.class_name }}"] = {};
+    }
+    timetableData["{{ entry.class_name }}"]["{{ entry.day }}"] = {
+        1: "{{ entry.period1|escapejs }}",
+        2: "{{ entry.period2|escapejs }}",
+        3: "{{ entry.period3|escapejs }}",
+        4: "{{ entry.period4|escapejs }}",
+        5: "{{ entry.period5|escapejs }}",
+        6: "{{ entry.period6|escapejs }}"
+    };
+{% endfor %}
+
+function showClassTimetable(className) {
+    if (!className) {
+        document.getElementById("timetableCard").style.display = "none";
+        return;
+    }
+    
+    document.getElementById("timetableCard").style.display = "block";
+    document.getElementById("timetableTitle").textContent = "Timetable for " + className;
+
+    const tbody = document.getElementById("timetableBody");
+    tbody.innerHTML = "";
+
+    const days = ["Monday","Tuesday","Wednesday","Thursday","Friday"];
+    days.forEach(day => {
+        const tr = document.createElement("tr");
+        const tdDay = document.createElement("td");
+        tdDay.innerHTML = "<b>" + day + "</b>";
+        tr.appendChild(tdDay);
+
+        for (let p = 1; p <= 6; p++) {
+            const tdPeriod = document.createElement("td");
+            const subject = (timetableData[className] && timetableData[className][day] && timetableData[className][day][p]) || "-";
+            tdPeriod.textContent = subject;
+            tr.appendChild(tdPeriod);
+        }
+
+        tbody.appendChild(tr);
+    });
+}
 
 function showTimetable() {
     hideAllSections();
@@ -244,6 +414,11 @@ function showTimetable() {
 function showDashboard() {
     hideAllSections();
     document.getElementById("dashboardSection").style.display = "block";
+}
+
+function showAttendance() {
+    hideAllSections();
+    document.getElementById("attendanceSection").style.display = "block";
 }
 
 function showAssignments() {
@@ -260,32 +435,9 @@ function showNotifications() {
 function hideAllSections() {
     document.getElementById("dashboardSection").style.display = "none";
     document.getElementById("timetableSection").style.display = "none";
+    document.getElementById("attendanceSection").style.display = "none";
     document.getElementById("assignmentsSection").style.display = "none";
     document.getElementById("notificationsSection").style.display = "none";
-}
-
-function uploadQuestion() {
-    const fileInput = document.getElementById("uploadQn");
-    if(fileInput.files.length === 0){
-        alert("Please select a PDF to upload.");
-        return;
-    }
-    const fileName = fileInput.files[0].name;
-    alert("Assignment question uploaded: " + fileName);
-
-    // Add notification for students (simulate)
-    studentSubmissions.push("Student submission available for: " + fileName);
-    notifications.push("Teacher uploaded a new assignment: " + fileName);
-    renderNotifications();
-}
-
-function viewSubmissions() {
-    alert("Viewing student submissions...");
-    if(studentSubmissions.length === 0){
-        alert("No student submissions yet.");
-    } else {
-        alert(studentSubmissions.join("\n"));
-    }
 }
 
 function renderNotifications() {
