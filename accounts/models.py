@@ -34,13 +34,20 @@ SUBJECT_CHOICES = [
 DAYS_OF_WEEK = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"]
 
 
+DEPARTMENT_CHOICES = [
+    ('Computer Engineering', 'Computer Engineering'),
+    ('Mechanical Engineering', 'Mechanical Engineering'),
+    ('Civil Engineering', 'Civil Engineering'),
+]
+
 # Custom user model
 class CustomUser(AbstractUser):
     role = models.CharField(max_length=10, choices=ROLE_CHOICES, null=True, blank=True)
     reg_no = models.CharField(max_length=20, unique=True, null=True, blank=True)
     staff_id = models.CharField(max_length=20, unique=True, null=True, blank=True)
     student_class = models.CharField(max_length=10, choices=CLASS_CHOICES, null=True, blank=True)
-    teacher_subject = models.CharField(max_length=50, choices=SUBJECT_CHOICES, null=True, blank=True)
+    teacher_subject = models.CharField(max_length=255, null=True, blank=True)
+    department = models.CharField(max_length=50, choices=DEPARTMENT_CHOICES, null=True, blank=True)
 
     def __str__(self):
         return self.username
@@ -112,3 +119,91 @@ class AssignmentSubmission(models.Model):
 
     def __str__(self):
         return f"{self.student.username} - {self.assignment.title}"
+
+
+# Leave Request Model
+class LeaveRequest(models.Model):
+    STATUS_CHOICES = [
+        ('Pending', 'Pending'),
+        ('Approved', 'Approved'),
+        ('Auto-Scheduled', 'Auto-Scheduled'),
+        ('Rejected', 'Rejected')
+    ]
+    teacher = models.ForeignKey(CustomUser, on_delete=models.CASCADE, related_name='leave_requests')
+    leave_date = models.DateField()
+    message = models.TextField(blank=True)
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='Pending')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.teacher.username} - {self.leave_date} ({self.status})"
+
+
+# Substitute Timetable Model
+class SubstituteTimetable(models.Model):
+    original_timetable = models.ForeignKey(ClassTimetable, on_delete=models.CASCADE, related_name='substitutions')
+    date = models.DateField()
+    absent_teacher = models.ForeignKey(CustomUser, on_delete=models.CASCADE, related_name='absences', null=True, blank=True)
+    substitute_teacher = models.ForeignKey(CustomUser, on_delete=models.CASCADE, related_name='substitute_duties')
+    period_number = models.IntegerField()  # 1 to 6
+    
+    def __str__(self):
+        # Note: ClassTimetable does not have a 'teacher' attribute directly.
+        # The original __str__ was: f"Substitute for {self.original_timetable.class_name} on {self.date} Period {self.period_number}"
+        # The requested __str__ was: f"{self.date} - P{self.period_number} - {self.substitute_teacher.username} subbing for {self.original_timetable.teacher.username}"
+        # To avoid AttributeError, we'll use the class name from the original timetable.
+        return f"{self.date} - P{self.period_number} - {self.substitute_teacher.username} subbing for {self.original_timetable.class_name}"
+
+# HOD Consolidated Attendance Document Model
+class HODAttendanceDoc(models.Model):
+    DOC_TYPE_CHOICES = [
+        ('Monthly', 'Monthwise'),
+        ('Semester', 'Semester Final'),
+    ]
+    hod = models.ForeignKey(CustomUser, on_delete=models.CASCADE, related_name='hod_attendance_docs')
+    student_class = models.CharField(max_length=10, choices=CLASS_CHOICES)
+    doc_type = models.CharField(max_length=20, choices=DOC_TYPE_CHOICES)
+    title = models.CharField(max_length=100, help_text="e.g. August 2026 or 5th Semester Final")
+    document = models.FileField(upload_to='hod_attendance_docs/')
+    uploaded_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.student_class} - {self.get_doc_type_display()} - {self.title}"
+
+
+# PROXY MODELS FOR SEPARATE ADMIN VIEWS
+
+from django.contrib.auth.models import UserManager
+
+class StudentManager(UserManager):
+    def get_queryset(self):
+        return super().get_queryset().filter(role='student')
+
+class TeacherManager(UserManager):
+    def get_queryset(self):
+        return super().get_queryset().filter(role='teacher')
+
+class HODManager(UserManager):
+    def get_queryset(self):
+        return super().get_queryset().filter(role='hod')
+
+class StudentUser(CustomUser):
+    objects = StudentManager()
+    class Meta:
+        proxy = True
+        verbose_name = "Student"
+        verbose_name_plural = "Students"
+
+class TeacherUser(CustomUser):
+    objects = TeacherManager()
+    class Meta:
+        proxy = True
+        verbose_name = "Teacher"
+        verbose_name_plural = "Teachers"
+
+class HODUser(CustomUser):
+    objects = HODManager()
+    class Meta:
+        proxy = True
+        verbose_name = "HOD"
+        verbose_name_plural = "HODs"

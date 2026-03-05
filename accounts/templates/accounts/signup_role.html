@@ -2,57 +2,77 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <title>Select Role - EduSync</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Select Role</title>
 
     <style>
-        body {
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+        * {
             margin: 0;
             padding: 0;
-            font-family: 'Poppins', Arial, sans-serif;
-            background: linear-gradient(135deg, #4f46e5, #6d28d9, #8b5cf6);
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
             height: 100vh;
             display: flex;
             justify-content: center;
             align-items: center;
+            background: #111827;
         }
 
         .box {
-            width: 380px;
-            background: rgba(255, 255, 255, 0.15);
-            padding: 40px 30px;
-            border-radius: 18px;
+            width: 100%;
+            max-width: 420px;
+            padding: 50px 40px;
+            border-radius: 20px;
+            background: #1f2937;
             text-align: center;
-            backdrop-filter: blur(12px);
-            box-shadow: 0 10px 35px rgba(0,0,0,0.25);
-            color: white;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            animation: fadeIn 0.8s ease-in-out;
+            border: 1px solid #374151;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
 
         h2 {
-            font-size: 26px;
-            margin-bottom: 25px;
-            font-weight: 600;
+            font-size: 28px;
+            font-weight: 700;
+            color: #f9fafb;
+            margin-bottom: 30px;
         }
 
         .role-btn {
             display: block;
-            background: rgba(255, 255, 255, 0.25);
+            width: 100%;
             padding: 14px;
-            margin: 12px 0;
-            color: white;
-            font-size: 17px;
-            font-weight: 500;
-            border-radius: 10px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
             text-decoration: none;
-            transition: 0.3s ease;
-            border: 1px solid rgba(255,255,255,0.3);
+            margin-top: 15px;
+            transition: all 0.3s ease;
+            background: #7c3aed;   /* YOUR BLUE */
+            color: white;
         }
 
         .role-btn:hover {
-            background: rgba(255, 255, 255, 0.45);
+            background: #6d28d9;   /* darker shade for hover */
             transform: translateY(-3px);
-            box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+            box-shadow: 0 8px 18px rgba(124, 58, 237, 0.35);
         }
+
     </style>
 </head>
 <body>
@@ -60,6 +80,7 @@
 <div class="box">
     <h2>Select Your Role</h2>
 
+    <!-- URLs NOT CHANGED -->
     <a class="role-btn" href="{% url 'signup_student' %}">Student</a>
     <a class="role-btn" href="{% url 'signup_teacher' %}">Teacher</a>
     <a class="role-btn" href="{% url 'signup_hod' %}">HOD</a>

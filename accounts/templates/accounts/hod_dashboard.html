@@ -5,92 +5,180 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>HOD Dashboard</title>
     <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
         body {
             margin: 0;
-            font-family: Arial, sans-serif;
-            background: #f4f6f8;
+            font-family: 'Inter', sans-serif;
+            background: #111827;
+            color: #f9fafb;
         }
 
         /* Sidebar */
         .sidebar {
             height: 100vh;
             width: 250px;
-            background: #4f46e5;
-            color: white;
+            background: #1f2937;
+            color: #9ca3af;
             position: fixed;
-            padding-top: 20px;
+            padding-top: 30px;
+            box-shadow: 2px 0 15px rgba(0,0,0,0.5);
+            z-index: 100;
         }
 
         .sidebar h2 {
             text-align: center;
-            margin-bottom: 30px;
+            color: #818cf8;
+            margin-bottom: 40px;
+            font-weight: 800;
+            font-size: 24px;
+            letter-spacing: -0.5px;
         }
 
         .sidebar a {
             display: block;
-            color: white;
-            padding: 15px 20px;
+            color: #9ca3af;
+            padding: 12px 20px;
             text-decoration: none;
-            transition: 0.3s;
+            margin: 8px 20px;
+            border-radius: 12px;
+            font-weight: 500;
+            transition: all 0.3s ease;
         }
 
         .sidebar a:hover {
-            background: #4338ca;
+            background: #374151;
+            color: #818cf8;
+            font-weight: 600;
         }
 
         /* Main content */
         .main {
             margin-left: 250px;
-            padding: 30px;
+            padding: 30px 40px;
         }
 
         .card {
-            background: white;
-            padding: 20px;
-            border-radius: 12px;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
-            margin-bottom: 20px;
+            background: #1f2937;
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+            margin-bottom: 25px;
+            border: 1px solid #374151;
         }
 
         table {
             width: 100%;
-            border-collapse: collapse;
-            text-align: center;
+            border-collapse: separate;
+            border-spacing: 0;
+            text-align: left;
+            table-layout: fixed;
         }
 
         th, td {
-            border: 1px solid #ddd;
-            padding: 10px;
+            padding: 15px;
+            border-bottom: 1px solid #374151;
+            word-wrap: break-word;
         }
 
         th {
-            background: #eef2ff;
+            background: #1f2937;
+            color: #9ca3af;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 0.05em;
+            border-bottom: 2px solid #374151;
         }
 
-        h1 {
-            color: #1f2937;
+        td {
+            color: #e5e7eb;
+        }
+
+        h1, h3 {
+            color: #f9fafb;
+            font-weight: 700;
+        }
+        
+        h1 { margin-bottom: 30px; }
+
+        /* Inputs & Form Overrides for Dark Mode */
+        input[type="text"], input[type="file"], input[type="date"], select, textarea {
+            background-color: #374151 !important;
+            color: #f9fafb !important;
+            border: 1px solid #4b5563 !important;
+            border-radius: 8px;
+        }
+        input::placeholder {
+            color: #9ca3af !important;
+        }
+
+        /* Buttons */
+        .upload-btn, .download-btn, .send-btn, .class-btn, .period-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-weight: 500;
+            cursor: pointer;
+            margin-top: 10px;
+            margin-right: 5px;
+            transition: all 0.2s;
+        }
+
+        .upload-btn, .send-btn, .class-btn, .period-btn {
+            background-color: #4f46e5;
+        }
+
+        .upload-btn:hover, .send-btn:hover, .class-btn:hover, .period-btn:hover {
+            background-color: #6366f1;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.4);
+        }
+
+        .download-btn {
+            background-color: #059669;
+        }
+
+        .download-btn:hover {
+            background-color: #10b981;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
         }
 
         .notification {
-            background-color: #eef2ff;
-            border-left: 5px solid #4f46e5;
-            padding: 15px;
-            margin-bottom: 10px;
-            border-radius: 5px;
+            background-color: #1f2937;
+            border-left: 4px solid #818cf8;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            border: 1px solid #374151;
         }
 
-        .send-btn, .class-btn, .period-btn {
-            padding: 10px 20px;
-            border: none;
-            border-radius: 5px;
-            background-color: #4f46e5;
-            color: white;
-            cursor: pointer;
-            margin: 5px;
+        .welcome-banner {
+            background: linear-gradient(135deg, #3730a3 0%, #312e81 100%);
+            border-radius: 20px;
+            padding: 35px;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            border: 1px solid #4338ca;
         }
 
-        .send-btn:hover, .class-btn:hover, .period-btn:hover {
-            background-color: #4338ca;
+        .welcome-banner h1 {
+            margin: 0;
+            color: #e0e7ff;
+            font-size: 2rem;
+            margin-bottom: 5px;
+        }
+        .welcome-banner p {
+            color: #4338ca;
+            margin-top: 5px;
+            font-size: 1.1rem;
+            margin-bottom: 0;
         }
 
         #classButtons {
@@ -105,6 +193,9 @@
     <h2>HOD Dashboard</h2>
     <a href="#" onclick="showDashboard()">Dashboard</a>
     <a href="#" onclick="showTimetable()">Timetable</a>
+    <a href="#" onclick="showLeaveRequests()">Leave Requests</a>
+    <a href="#" onclick="showSubstitutions()">Substitutions</a>
+    <a href="#" onclick="showHODAttendance()">Attendance</a>
     <a href="#" onclick="showNotifications()">Notifications</a>
     <a href="{% url 'logout' %}">Logout</a>
 </div>
@@ -113,13 +204,16 @@
 
     <!-- DASHBOARD SECTION -->
     <div id="dashboardSection">
-        <h1>Welcome, {{ user.first_name }}</h1>
+        <div class="welcome-banner">
+            <div>
+                <h1>Welcome back, {{ user.first_name }}!</h1>
+                <p>Here is your department overview and pending approvals.</p>
+            </div>
+        </div>
 
         <div class="card">
-            <h3>Department Overview</h3>
-            <p>Total Teachers: 10</p>
-            <p>Total Students: 120</p>
-            <p>Pending Tasks: 3</p>
+            <h3>Department Management</h3>
+            <p style="color: #6b7280; line-height: 1.6;">Welcome to the Head of Department administrative panel. Use the Quick Actions below to review recent attendance uploads, manage teacher leave requests, and track daily timetable substitutions.</p>
         </div>
 
         <div class="card">
@@ -153,11 +247,23 @@
         </div>
 
         <div class="card">
-            <h3>Quick Actions</h3>
-            <ul>
-                <li>Send notification to teachers</li>
-                <li>View teacher schedules</li>
-                <li>Monitor assignments submissions</li>
+            <h3 style="border-bottom: 1px solid #e5e7eb; padding-bottom: 15px; margin-bottom: 20px;">Quick Actions</h3>
+            <ul style="list-style: none; padding: 0; margin: 0;">
+                <li style="margin-bottom: 15px; padding-bottom: 15px; border-bottom: 1px dashed #e5e7eb;">
+                    <a href="#" onclick="showLeaveRequests()" style="color: #4f46e5; text-decoration: none; font-weight: 600; font-size: 16px; display: flex; align-items: center; justify-content: space-between;">
+                        Review Leave Requests & Auto Schedule <span style="font-size: 20px;">&rarr;</span>
+                    </a>
+                </li>
+                <li style="margin-bottom: 15px; padding-bottom: 15px; border-bottom: 1px dashed #e5e7eb;">
+                    <a href="#" onclick="showNotifications()" style="color: #4f46e5; text-decoration: none; font-weight: 600; font-size: 16px; display: flex; align-items: center; justify-content: space-between;">
+                        Send notification to teachers/students <span style="font-size: 20px;">&rarr;</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#" onclick="showTimetable()" style="color: #4f46e5; text-decoration: none; font-weight: 600; font-size: 16px; display: flex; align-items: center; justify-content: space-between;">
+                        Manage department timetable <span style="font-size: 20px;">&rarr;</span>
+                    </a>
+                </li>
             </ul>
         </div>
     </div>
@@ -168,7 +274,15 @@
 
         <!-- Select Class Button -->
         <div class="card" style="text-align:center;">
-            <button class="send-btn" onclick="showClassButtons()">Select Class</button>
+            <button class="send-btn" onclick="showClassButtons()">View Class Timetables</button>
+            <hr style="margin: 20px 0;">
+            <h3>Auto-Generate Timetables (Beta)</h3>
+            <p>Automatically distribute classes guaranteeing no exact-period teacher overlap.</p>
+            <button class="send-btn" style="background-color: #059669;" onclick="generateOddTimetable()">Generate Odd Semesters (June-Oct)</button>
+            <button class="send-btn" style="background-color: #059669;" onclick="generateEvenTimetable()">Generate Even Semesters (Dec-March)</button>
+            <hr style="margin: 20px 0;">
+            <button class="send-btn" style="background-color: #dc2626;" onclick="clearOddTimetable()">Clear Odd Semesters Data</button>
+            <button class="send-btn" style="background-color: #dc2626;" onclick="clearEvenTimetable()">Clear Even Semesters Data</button>
         </div>
 
         <!-- Class Buttons -->
@@ -189,40 +303,254 @@
                     <thead>
                         <tr>
                             <th>Day</th>
-                            <th>Period 1<br>9:00–10:00</th>
-                            <th>Period 2<br>10:00–11:00</th>
-                            <th>Period 3<br>11:00–12:00</th>
-                            <th>Period 4<br>12:00–1:00</th>
-                            <th>Period 5<br>2:00–3:00</th>
-                            <th>Period 6<br>3:00–4:00</th>
+                            <th>Period 1<br>09:15–10:15</th>
+                            <th>Period 2<br>10:15–11:15</th>
+                            <th>Period 3<br>11:15–12:15</th>
+                            <th>Period 4<br>01:15–02:15</th>
+                            <th>Period 5<br>02:15–03:15</th>
+                            <th>Period 6<br>03:15–04:15</th>
                         </tr>
                     </thead>
                     <tbody id="timetableBody">
                         <!-- Rows will be generated dynamically -->
                     </tbody>
                 </table>
-                <button class="send-btn" id="saveTimetableBtn" style="margin-top: 15px;">Save Timetable</button>
+                <div style="margin-top: 15px; display: flex; justify-content: center; gap: 10px;">
+                    <button class="send-btn" id="editTimetableBtn" style="background-color: #f59e0b;">Toggle Edit Mode</button>
+                    <button class="send-btn" id="saveTimetableBtn" style="display: none;">Save Timetable</button>
+                </div>
             </div>
+        </div>
+    </div>
+
+    <!-- LEAVE REQUESTS SECTION -->
+    <div id="leaveSection" style="display:none;">
+        <h1>Leave Requests & Substitute Scheduling</h1>
+
+        <div class="card">
+            <h3>Pending Leave Requests</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Teacher</th>
+                        <th>Leave Date</th>
+                        <th>Message</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for req in leave_requests %}
+                    <tr>
+                        <td>{{ req.teacher.first_name }} {{ req.teacher.last_name }} ({{ req.teacher.username }})</td>
+                        <td>{{ req.leave_date|date:"M d, Y" }}</td>
+                        <td>{{ req.message|default:"-" }}</td>
+                        <td>
+                            {% if req.status == 'Pending' %}
+                                <span style="color: orange; font-weight: bold;">Pending</span>
+                            {% elif req.status == 'Approved' or req.status == 'Auto-Scheduled' %}
+                                <span style="color: green; font-weight: bold;">{{ req.status }}</span>
+                            {% else %}
+                                <span style="color: red; font-weight: bold;">{{ req.status }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if req.status == 'Pending' %}
+                            <form action="{% url 'auto_schedule_substitute' %}" method="POST" style="display: inline;">
+                                {% csrf_token %}
+                                <input type="hidden" name="request_id" value="{{ req.id }}">
+                                <button type="submit" class="send-btn" style="background-color: #10b981; font-size: 13px; padding: 5px 10px;">Auto-Schedule Substitutes</button>
+                            </form>
+                            {% else %}
+                            -
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5">No leave requests.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
         </div>
     </div>
 
     <!-- NOTIFICATIONS SECTION -->
     <div id="notificationsSection" style="display:none;">
         <h1>Notifications</h1>
-        <div id="notificationsList"></div>
 
-        <div class="card" style="text-align:center;">
-            <h3>Send Notification to Teachers</h3>
-            <input type="text" id="hodMessage" placeholder="Enter message here" style="width:80%;padding:10px;margin-top:10px;">
-            <br>
-            <button class="send-btn" onclick="sendNotification()">Send</button>
+        <div class="card">
+            <h3 style="text-align:center;">Send Notification</h3>
+            <div style="display: flex; gap: 20px; justify-content: center; flex-wrap: wrap;">
+                
+                <!-- Send to Teachers -->
+                <div style="flex: 1; min-width: 300px; padding: 15px; border: 1px solid #ddd; border-radius: 8px;">
+                    <h4 style="margin-top:0;">To Teachers</h4>
+                    <form action="{% url 'send_hod_notification' %}" method="POST">
+                        {% csrf_token %}
+                        <input type="hidden" name="target_type" value="teacher">
+                        <select name="teacher_id" style="width:100%;padding:10px;margin-bottom:10px;border:1px solid #ccc;border-radius:5px;">
+                            <option value="all">All Teachers</option>
+                            {% for t in teachers %}
+                            <option value="{{ t.id }}">{{ t.first_name }} {{ t.last_name }} ({{ t.username }})</option>
+                            {% endfor %}
+                        </select>
+                        <input type="text" name="message" placeholder="Enter message for teachers" style="width:100%;padding:10px;box-sizing:border-box;margin-bottom:10px;border:1px solid #ccc;border-radius:5px;" required>
+                        <button type="submit" class="send-btn" style="width:100%;">Send to Teachers</button>
+                    </form>
+                </div>
+
+                <!-- Send to Students -->
+                <div style="flex: 1; min-width: 300px; padding: 15px; border: 1px solid #ddd; border-radius: 8px;">
+                    <h4 style="margin-top:0;">To Students</h4>
+                    <form action="{% url 'send_hod_notification' %}" method="POST">
+                        {% csrf_token %}
+                        <input type="hidden" name="target_type" value="student">
+                        <select name="student_id" style="width:100%;padding:10px;margin-bottom:10px;border:1px solid #ccc;border-radius:5px;">
+                            <option value="all">All Students</option>
+                            {% for s in students %}
+                            <option value="{{ s.id }}">{{ s.first_name }} {{ s.last_name }} ({{ s.student_class }})</option>
+                            {% endfor %}
+                        </select>
+                        <input type="text" name="message" placeholder="Enter message for students" style="width:100%;padding:10px;box-sizing:border-box;margin-bottom:10px;border:1px solid #ccc;border-radius:5px;" required>
+                        <button type="submit" class="send-btn" style="width:100%;">Send to Students</button>
+                    </form>
+                </div>
+
+            </div>
+        </div>
+
+        <h3 style="margin-top:20px; color:#1f2937;">Sent Notifications</h3>
+        <div id="notificationsList">
+            {% if notifications %}
+                {% for note in notifications %}
+                <div class="notification">
+                    <strong>To: {{ note.receiver.first_name }} {{ note.receiver.last_name }}</strong><br>
+                    {{ note.message }}
+                    <br><small style="color: gray;">{{ note.created_at|date:"M d, Y h:i A" }}</small>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p>No notifications sent yet.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- SUBSTITUTIONS SECTION -->
+    <div id="substitutionsSection" style="display:none;">
+        <h1>Substitutions Record</h1>
+
+        <div class="card">
+            <h3>Scheduled Substitutions</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Class</th>
+                        <th>Period</th>
+                        <th>Absent Teacher</th>
+                        <th>Substitute Teacher</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for sub in substitutions %}
+                    <tr>
+                        <td>{{ sub.date|date:"M d, Y" }}</td>
+                        <td>{{ sub.original_timetable.class_name }}</td>
+                        <td>{{ sub.period_number }}</td>
+                        <td>{{ sub.absent_teacher.first_name }} {{ sub.absent_teacher.last_name }}</td>
+                        <td>{{ sub.substitute_teacher.first_name }} {{ sub.substitute_teacher.last_name }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5">No substitutions scheduled yet.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- HOD ATTENDANCE SECTION -->
+    <div id="hodAttendanceSection" style="display:none;">
+        <h1>Department Attendance Records</h1>
+        
+        <div class="card">
+            <h3>Upload Consolidated Attendance</h3>
+            <form action="{% url 'upload_hod_attendance' %}" method="POST" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div style="display: flex; gap: 15px; margin-bottom: 15px; flex-wrap: wrap;">
+                    <div style="flex: 1; min-width: 200px;">
+                        <label style="font-weight: 600; display: block; margin-bottom: 5px;">Student Class</label>
+                        <select name="student_class" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #ccc;" required>
+                            <option value="">-- Select Class --</option>
+                            <option value="CPS1">CPS1</option>
+                            <option value="CPS2">CPS2</option>
+                            <option value="CPS3">CPS3</option>
+                            <option value="CPS4">CPS4</option>
+                            <option value="CPS5">CPS5</option>
+                            <option value="CPS6">CPS6</option>
+                        </select>
+                    </div>
+                    <div style="flex: 1; min-width: 200px;">
+                        <label style="font-weight: 600; display: block; margin-bottom: 5px;">Document Type</label>
+                        <select name="doc_type" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #ccc;" required>
+                            <option value="">-- Select Type --</option>
+                            <option value="Monthly">Monthwise</option>
+                            <option value="Semester">Semester Final</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div style="margin-bottom: 15px;">
+                    <label style="font-weight: 600; display: block; margin-bottom: 5px;">Document Title / Month Name</label>
+                    <input type="text" name="title" placeholder="e.g. August 2026 or 5th Semester Final" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #ccc; box-sizing: border-box;" required>
+                </div>
+                
+                <div style="margin-bottom: 20px;">
+                    <label style="font-weight: 600; display: block; margin-bottom: 5px;">Upload Document (PDF/Excel)</label>
+                    <input type="file" name="document" accept=".pdf,.doc,.docx,.xls,.xlsx" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #ccc;" required>
+                </div>
+                
+                <button type="submit" class="upload-btn" style="width: 100%;">Upload Record</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h3>Uploaded Records</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Class</th>
+                        <th>Type</th>
+                        <th>Title / Month</th>
+                        <th>Uploaded On</th>
+                        <th>Document</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for doc in hod_attendance_docs %}
+                    <tr>
+                        <td>{{ doc.student_class }}</td>
+                        <td>{{ doc.get_doc_type_display }}</td>
+                        <td>{{ doc.title }}</td>
+                        <td>{{ doc.uploaded_at|date:"M d, Y" }}</td>
+                        <td><a href="{{ doc.document.url }}" target="_blank" style="color: #6366f1; text-decoration: underline; font-weight: 500;">Download / View</a></td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5">No department records uploaded yet.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
         </div>
     </div>
 
 </div>
 
 <script>
-let notifications = ["Welcome to HOD Dashboard!"];
 let timetableData = {}; 
 
 // Initialize timetableData from Django context
@@ -253,37 +581,33 @@ function showTimetable() {
 function showNotifications() {
     hideAllSections();
     document.getElementById("notificationsSection").style.display = "block";
-    renderNotifications();
+}
+
+function showLeaveRequests() {
+    hideAllSections();
+    document.getElementById("leaveSection").style.display = "block";
+}
+
+function showSubstitutions() {
+    hideAllSections();
+    document.getElementById("substitutionsSection").style.display = "block";
+}
+
+function showHODAttendance() {
+    hideAllSections();
+    document.getElementById("hodAttendanceSection").style.display = "block";
 }
 
 function hideAllSections() {
     document.getElementById("dashboardSection").style.display = "none";
     document.getElementById("timetableSection").style.display = "none";
+    document.getElementById("leaveSection").style.display = "none";
     document.getElementById("notificationsSection").style.display = "none";
+    document.getElementById("substitutionsSection").style.display = "none";
+    document.getElementById("hodAttendanceSection").style.display = "none";
 }
 
-function renderNotifications() {
-    const list = document.getElementById("notificationsList");
-    list.innerHTML = "";
-    notifications.forEach(note => {
-        const div = document.createElement("div");
-        div.className = "notification";
-        div.textContent = note;
-        list.appendChild(div);
-    });
-}
-
-function sendNotification() {
-    const messageInput = document.getElementById("hodMessage");
-    if(messageInput.value.trim() === "") {
-        alert("Please enter a message.");
-        return;
-    }
-    notifications.push("HOD: " + messageInput.value);
-    messageInput.value = "";
-    renderNotifications();
-    alert("Notification sent to teachers!");
-}
+// Render and send notifications now handled purely through Django views
 
 // --- Timetable Functions ---
 function showClassButtons() {
@@ -291,11 +615,30 @@ function showClassButtons() {
     document.getElementById("timetableTable").style.display = "none";
 }
 
+let isEditingMode = false;
+
 function showClassTimetable(className) {
     document.getElementById("timetableTable").style.display = "block";
     document.getElementById("timetableTitle").textContent = "Timetable for " + className;
+    
+    // reset mode
+    isEditingMode = false;
+    
     document.getElementById("saveTimetableBtn").onclick = function() { saveTimetable(className); };
+    document.getElementById("editTimetableBtn").onclick = function() { toggleEditMode(className); };
+    
+    document.getElementById("saveTimetableBtn").style.display = "none";
 
+    renderTimetableGrid(className);
+}
+
+function toggleEditMode(className) {
+    isEditingMode = !isEditingMode;
+    document.getElementById("saveTimetableBtn").style.display = isEditingMode ? "block" : "none";
+    renderTimetableGrid(className);
+}
+
+function renderTimetableGrid(className) {
     const tbody = document.getElementById("timetableBody");
     tbody.innerHTML = "";
 
@@ -310,9 +653,13 @@ function showClassTimetable(className) {
             const tdPeriod = document.createElement("td");
             const subject = (timetableData[className] && timetableData[className][days[i]] && timetableData[className][days[i]][p]) || "";
             tdPeriod.id = `cell-${className}-${days[i]}-${p}`;
-            tdPeriod.innerHTML = `<span id="text-${className}-${days[i]}-${p}">${subject}</span>
-            <br>
-            <button class='period-btn' id="btn-${className}-${days[i]}-${p}" onclick='editSubject(\"${className}\",\"${days[i]}\",${p})'>Edit</button>`;
+            
+            let btnHTML = "";
+            if(isEditingMode) {
+                btnHTML = `<br><button class='period-btn' id="btn-${className}-${days[i]}-${p}" onclick='editSubject(\"${className}\",\"${days[i]}\",${p})'>Edit</button>`;
+            }
+            
+            tdPeriod.innerHTML = `<span id="text-${className}-${days[i]}-${p}">${subject}</span>${btnHTML}`;
             tr.appendChild(tdPeriod);
         }
 
@@ -320,21 +667,26 @@ function showClassTimetable(className) {
     }
 }
 
-const subjectOptions = [
-    "Maths", "Physics", "Chemistry", "English", "IIT", "PSP", 
-    "PIC", "CO", "CCN", "OOP", "Free"
-];
+const classSubjectsMap = JSON.parse('{{ class_subjects_map_json|escapejs }}');
 
 function editSubject(className, day, period) {
     const currentSubject = (timetableData[className] && timetableData[className][day] && timetableData[className][day][period]) || "";
     
+    // Get valid subjects for this class
+    const validSubjects = classSubjectsMap[className] || [];
+    
     // Create dropdown select
-    let selectHTML = `<select id="select-${className}-${day}-${period}" onchange="saveSubject('${className}', '${day}', ${period})" style="padding:5px;">`;
+    let selectHTML = `<select id="select-${className}-${day}-${period}" onchange="saveSubject('${className}', '${day}', ${period})" style="padding:5px; max-width:150px;">`;
     selectHTML += `<option value="">--Select--</option>`;
-    subjectOptions.forEach(subj => {
-        const selected = (subj === currentSubject) ? "selected" : "";
+    
+    validSubjects.forEach(subj => {
+        // We do a simple contains check because the saved string might look like "Maths (teacher)"
+        const selected = currentSubject.includes(subj) ? "selected" : "";
         selectHTML += `<option value="${subj}" ${selected}>${subj}</option>`;
     });
+    
+    // Always provide a free option
+    selectHTML += `<option value="Free" ${currentSubject === "Free" ? "selected" : ""}>Free</option>`;
     selectHTML += `</select>`;
     
     // Replace text and button with dropdown
@@ -353,8 +705,8 @@ function saveSubject(className, day, period) {
     if(!timetableData[className][day]) timetableData[className][day] = {};
     timetableData[className][day][period] = newSubject;
     
-    // Fall back to showing the text and edit button
-    showClassTimetable(className);
+    // Fall back to showing the text and edit button but remain in edit mode
+    renderTimetableGrid(className);
 }
 
 function saveTimetable(className) {
@@ -378,6 +730,70 @@ function saveTimetable(className) {
             alert("Timetable saved successfully!");
         } else {
             alert("Error saving timetable: " + data.message);
+        }
+    })
+    .catch(error => {
+        alert("Network error occurred.");
+    });
+}
+
+function generateOddTimetable() {
+    fetch("{% url 'generate_odd_timetable' %}")
+    .then(response => response.json())
+    .then(data => {
+        if (data.status === "success") {
+            alert("Odd semesters populated! Refresh the page to view shifts.");
+            window.location.reload();
+        } else {
+            alert("Error: " + data.message);
+        }
+    })
+    .catch(error => {
+        alert("Network error occurred.");
+    });
+}
+
+function generateEvenTimetable() {
+    fetch("{% url 'generate_even_timetable' %}")
+    .then(response => response.json())
+    .then(data => {
+        if (data.status === "success") {
+            alert("Even semesters populated! Refresh the page to view shifts.");
+            window.location.reload();
+        } else {
+            alert("Error: " + data.message);
+        }
+    })
+    .catch(error => {
+        alert("Network error occurred.");
+    });
+}
+
+function clearOddTimetable() {
+    fetch("{% url 'clear_odd_timetable' %}")
+    .then(response => response.json())
+    .then(data => {
+        if (data.status === "success") {
+            alert("Odd semesters cleared! Refreshing the page.");
+            window.location.reload();
+        } else {
+            alert("Error: " + data.message);
+        }
+    })
+    .catch(error => {
+        alert("Network error occurred.");
+    });
+}
+
+function clearEvenTimetable() {
+    fetch("{% url 'clear_even_timetable' %}")
+    .then(response => response.json())
+    .then(data => {
+        if (data.status === "success") {
+            alert("Even semesters cleared! Refreshing the page.");
+            window.location.reload();
+        } else {
+            alert("Error: " + data.message);
         }
     })
     .catch(error => {

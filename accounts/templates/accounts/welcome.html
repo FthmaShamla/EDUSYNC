@@ -2,109 +2,120 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <title>Welcome - EduSync</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Welcome - MySchool</title>
 
     <style>
-        body {
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+        * {
             margin: 0;
             padding: 0;
-            font-family: Arial, sans-serif;
-            background: linear-gradient(135deg, #6C63FF, #3E3A9F);
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
             height: 100vh;
             display: flex;
             justify-content: center;
             align-items: center;
-            color: white;
-            overflow: hidden;
+            background: #111827;
         }
 
         .container {
+            width: 100%;
+            max-width: 450px;
+            padding: 50px 40px;
+            border-radius: 20px;
+            background: #1f2937;
             text-align: center;
-            background: rgba(255, 255, 255, 0.1);
-            padding: 40px;
-            border-radius: 15px;
-            backdrop-filter: blur(10px);
-            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
-            animation: fadeIn 1.2s ease forwards, floatContainer 6s ease-in-out infinite;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            animation: fadeIn 0.8s ease-in-out;
+            border: 1px solid #374151;
         }
 
         @keyframes fadeIn {
-            0% { opacity: 0; transform: translateY(-30px); }
-            100% { opacity: 1; transform: translateY(0); }
-        }
-
-        @keyframes floatContainer {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-10px); }
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
 
         h1 {
-            font-size: 36px;
-            margin-bottom: 30px;
-            animation: fadeInText 1.5s ease forwards;
+            font-size: 30px;
+            font-weight: 700;
+            color: #f9fafb;
+            margin-bottom: 10px;
         }
 
-        @keyframes fadeInText {
-            0% { opacity: 0; transform: translateY(-20px); }
-            100% { opacity: 1; transform: translateY(0); }
+        .subtitle {
+            font-size: 14px;
+            color: #9ca3af;
+            margin-bottom: 30px;
         }
 
         .btn {
-            display: inline-block;
-            padding: 12px 28px;
-            margin: 10px;
-            border-radius: 8px;
+            display: block;
+            width: 100%;
+            padding: 14px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
             text-decoration: none;
-            color: white;
-            font-size: 18px;
-            transition: 0.3s;
-            font-weight: bold;
-            transform: scale(1);
+            margin-top: 15px;
+            transition: all 0.3s ease;
         }
 
         .btn-login {
-            background: #00a2ffff;
+            background: #6366f1;
+            color: white;
+            border: none;
         }
 
         .btn-login:hover {
-            background: #009AC7;
-            transform: scale(1.1);
+            background: #4f46e5;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 18px rgba(99, 102, 241, 0.3);
         }
 
         .btn-signup {
-            background: #34D399;
+            background: #374151;
+            color: #f9fafb;
+            border: 1px solid #4b5563;
         }
 
         .btn-signup:hover {
-            background: #22B07F;
-            transform: scale(1.1);
+            background: #4b5563;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.3);
         }
 
-        /* Add a subtle button fade-in */
-        .btn {
-            opacity: 0;
-            animation: fadeInBtn 2s ease forwards;
+        .footer {
+            margin-top: 25px;
+            font-size: 13px;
+            color: #6b7280;
         }
-
-        @keyframes fadeInBtn {
-            0% { opacity: 0; transform: translateY(20px); }
-            100% { opacity: 1; transform: translateY(0); }
-        }
-
-        /* Stagger button animation */
-        .btn-login { animation-delay: 2s; }
-        .btn-signup { animation-delay: 2.3s; }
 
     </style>
 </head>
 <body>
 
     <div class="container">
-        <h1>Welcome to MySchool</h1>
+        <h1>Welcome to EduSync</h1>
+        <p class="subtitle">Smart Academic Management System</p>
 
+        <!-- WORKING URLS NOT CHANGED -->
         <a href="{% url 'login' %}" class="btn btn-login">Login</a>
         <a href="{% url 'signup_role' %}" class="btn btn-signup">Signup</a>
+
+        <div class="footer">
+            © 2026 EduSync | All Rights Reserved
+        </div>
     </div>
 
 </body>

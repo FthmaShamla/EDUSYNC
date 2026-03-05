@@ -6,103 +6,185 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Student Dashboard</title>
     <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
         body {
             margin: 0;
-            font-family: Arial, sans-serif;
-            background: #f4f6f8;
+            font-family: 'Inter', sans-serif;
+            background: #111827;
+            color: #f9fafb;
         }
 
         /* Sidebar */
         .sidebar {
             height: 100vh;
             width: 250px;
-            background: #4f46e5;
-            color: white;
+            background: #1f2937;
+            color: #9ca3af;
             position: fixed;
-            padding-top: 20px;
+            padding-top: 30px;
+            box-shadow: 2px 0 15px rgba(0,0,0,0.5);
+            z-index: 100;
         }
 
         .sidebar h2 {
             text-align: center;
-            margin-bottom: 30px;
+            color: #818cf8;
+            margin-bottom: 40px;
+            font-weight: 800;
+            font-size: 24px;
+            letter-spacing: -0.5px;
         }
 
         .sidebar a {
             display: block;
-            color: white;
-            padding: 15px 20px;
+            color: #9ca3af;
+            padding: 12px 20px;
             text-decoration: none;
-            transition: 0.3s;
+            margin: 8px 20px;
+            border-radius: 12px;
+            font-weight: 500;
+            transition: all 0.3s ease;
         }
 
         .sidebar a:hover {
-            background: #4338ca;
+            background: #374151;
+            color: #818cf8;
+            font-weight: 600;
         }
 
         /* Main content */
         .main {
             margin-left: 250px;
-            padding: 30px;
+            padding: 30px 40px;
         }
 
         .card {
-            background: white;
-            padding: 20px;
-            border-radius: 12px;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
-            margin-bottom: 20px;
+            background: #1f2937;
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+            margin-bottom: 25px;
+            border: 1px solid #374151;
         }
 
         table {
             width: 100%;
-            border-collapse: collapse;
-            text-align: center;
+            border-collapse: separate;
+            border-spacing: 0;
+            text-align: left;
+            table-layout: fixed;
         }
 
         th, td {
-            border: 1px solid #ddd;
-            padding: 10px;
+            padding: 15px;
+            border-bottom: 1px solid #374151;
+            word-wrap: break-word;
         }
 
         th {
-            background: #eef2ff;
+            background: #1f2937;
+            color: #9ca3af;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 0.05em;
+            border-bottom: 2px solid #374151;
         }
 
-        h1 {
-            color: #1f2937;
+        td {
+            color: #e5e7eb;
         }
 
-        .upload-btn, .download-btn {
+        h1, h3 {
+            color: #f9fafb;
+            font-weight: 700;
+        }
+        
+        h1 { margin-bottom: 30px; }
+
+        /* Inputs & Form Overrides for Dark Mode */
+        input[type="text"], input[type="file"], input[type="date"], select, textarea {
+            background-color: #374151 !important;
+            color: #f9fafb !important;
+            border: 1px solid #4b5563 !important;
+            border-radius: 8px;
+        }
+        input::placeholder {
+            color: #9ca3af !important;
+        }
+
+        /* Buttons */
+        .upload-btn, .download-btn, .send-btn, .class-btn, .period-btn {
             padding: 10px 20px;
             border: none;
-            border-radius: 5px;
+            border-radius: 10px;
             color: white;
+            font-weight: 500;
             cursor: pointer;
             margin-top: 10px;
+            margin-right: 5px;
+            transition: all 0.2s;
         }
 
-        .upload-btn {
+        .upload-btn, .send-btn, .class-btn, .period-btn {
             background-color: #4f46e5;
         }
 
-        .upload-btn:hover {
-            background-color: #4338ca;
+        .upload-btn:hover, .send-btn:hover, .class-btn:hover, .period-btn:hover {
+            background-color: #6366f1;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.4);
         }
 
         .download-btn {
-            background-color: #10b981;
-        }
-
-        .download-btn:hover {
             background-color: #059669;
         }
 
+        .download-btn:hover {
+            background-color: #10b981;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
+        }
+
         .notification {
-            background-color: #eef2ff;
-            border-left: 5px solid #4f46e5;
-            padding: 15px;
-            margin-bottom: 10px;
-            border-radius: 5px;
+            background-color: #1f2937;
+            border-left: 4px solid #818cf8;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            border: 1px solid #374151;
+        }
+
+        .welcome-banner {
+            background: linear-gradient(135deg, #3730a3 0%, #312e81 100%);
+            border-radius: 20px;
+            padding: 35px;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            border: 1px solid #4338ca;
+        }
+
+        .welcome-banner h1 {
+            margin: 0;
+            color: #e0e7ff;
+            font-size: 2rem;
+            margin-bottom: 5px;
+        }
+        .welcome-banner p {
+            color: #4338ca;
+            margin-top: 5px;
+            font-size: 1.1rem;
+            margin-bottom: 0;
+        }
+
+        #classButtons {
+            margin-top: 20px;
+            margin-bottom: 20px;
         }
     </style>
 </head>
@@ -122,13 +204,29 @@
 
     <!-- PROFILE DASHBOARD -->
     <div id="dashboardSection">
-        <h1>Welcome, {{ user.first_name }}</h1>
+        <div class="welcome-banner">
+            <div>
+                <h1>Welcome back, {{ user.first_name }}!</h1>
+                <p>Here is your student overview and pending tasks.</p>
+            </div>
+        </div>
 
         <div class="card">
-            <h3>Profile Info</h3>
-            <p>Name: {{ user.first_name }} {{ user.last_name }}</p>
-            <p>Register No: {{ user.reg_no }}</p>
-            <p>Class: {{ user_class }}</p>
+            <h3 style="border-bottom: 1px solid #e5e7eb; padding-bottom: 15px; margin-bottom: 20px;">Profile Information</h3>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 25px;">
+                <div>
+                    <h4 style="margin: 0 0 5px 0; color: #6b7280; font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em;">Full Name</h4>
+                    <p style="font-size: 18px; font-weight: 600; color: #111827; margin: 0;">{{ user.first_name }} {{ user.last_name }}</p>
+                </div>
+                <div>
+                    <h4 style="margin: 0 0 5px 0; color: #6b7280; font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em;">Register Number</h4>
+                    <p style="font-size: 18px; font-weight: 600; color: #111827; margin: 0;">{{ user.reg_no }}</p>
+                </div>
+                <div>
+                    <h4 style="margin: 0 0 5px 0; color: #6b7280; font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em;">Class Section</h4>
+                    <p style="font-size: 18px; font-weight: 600; color: #4f46e5; margin: 0;">{{ user_class }}</p>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -160,92 +258,136 @@
 
     <!-- ATTENDANCE SECTION -->
     <div id="attendanceSection" style="display:none;">
-        <h1>Attendance Documents</h1>
+        <h1>Attendance Records</h1>
+        <p>Review the daily attendance documents uploaded by your teachers, as well as the official monthly/semester reports from your department.</p>
 
-        <div class="card">
-            <h3>Documents Uploaded by Teachers for {{ user_class }}</h3>
-            {% if attendance_docs %}
+        <!-- CONSOLIDATED DEPARTMENT ATTENDANCE -->
+        <div class="card" style="margin-bottom: 40px; border-left: 4px solid #10b981;">
+            <h3 style="color: #059669; margin-top: 0; padding-bottom: 10px; border-bottom: 2px solid #d1fae5;">Department Consolidated Attendance</h3>
+            <p style="color: #4b5563; font-size: 14px; margin-bottom: 15px;">Monthly and End-of-Semester official attendance reports uploaded by your HOD.</p>
+            
+            {% if hod_attendance_docs %}
             <table>
                 <thead>
                     <tr>
-                        <th>Date</th>
-                        <th>Subject</th>
+                        <th>Report Type</th>
+                        <th>Title / Month</th>
                         <th>Uploaded On</th>
                         <th>Document</th>
                     </tr>
                 </thead>
                 <tbody>
-                    {% for doc in attendance_docs %}
+                    {% for doc in hod_attendance_docs %}
                     <tr>
-                        <td>{{ doc.date }}</td>
-                        <td>{{ doc.subject }}</td>
+                        <td style="font-weight: 600;">{{ doc.get_doc_type_display }}</td>
+                        <td>{{ doc.title }}</td>
                         <td>{{ doc.uploaded_at|date:"M d, Y" }}</td>
-                        <td><a href="{{ doc.document.url }}" target="_blank" class="download-btn" style="text-decoration: none; font-size: 14px; padding: 5px 10px;">Download</a></td>
+                        <td><a href="{{ doc.document.url }}" target="_blank" class="download-btn" style="text-decoration: none; font-size: 14px; padding: 5px 10px; background-color: #10b981;">View / Download</a></td>
                     </tr>
                     {% endfor %}
                 </tbody>
             </table>
             {% else %}
-            <p>No attendance documents available for your class.</p>
+            <p style="color: #6b7280; font-style: italic;">No consolidated department records available yet.</p>
             {% endif %}
         </div>
+
+        <h2 style="margin-top: 20px; margin-bottom: 20px; color: #111827;">Daily Subject Tracking</h2>
+        {% if student_subjects %}
+            {% for sub in student_subjects %}
+            <div class="card" style="margin-bottom: 25px;">
+                <h3 style="color: #4f46e5; border-bottom: 2px solid #eef2ff; padding-bottom: 10px;">{{ sub }}</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Uploaded On</th>
+                            <th>Document</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for doc in attendance_docs %}
+                            {% if doc.subject == sub %}
+                            <tr>
+                                <td>{{ doc.date }}</td>
+                                <td>{{ doc.uploaded_at|date:"M d, Y" }}</td>
+                                <td><a href="{{ doc.document.url }}" target="_blank" class="download-btn" style="text-decoration: none; font-size: 14px; padding: 5px 10px;">Download</a></td>
+                            </tr>
+                            {% endif %}
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="card"><p>No subjects allocated or no class assigned.</p></div>
+        {% endif %}
     </div>
 
     <!-- ASSIGNMENTS SECTION -->
     <div id="assignmentsSection" style="display:none;">
-        <h1>Assignments</h1>
+        <h1>Subject Assignments</h1>
+        <p>Download and submit your assignments to the official class dropboxes organized by subject.</p>
 
-        <div class="card">
-            <h3>Pending Assignments for {{ user_class }}</h3>
-            {% if assignments %}
-            <table>
-                <thead>
-                    <tr>
-                        <th>Subject</th>
-                        <th>Title</th>
-                        <th>Due Date</th>
-                        <th>Question File</th>
-                        <th>Your Submission</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for assign in assignments %}
-                    <tr>
-                        <td>{{ assign.subject }}</td>
-                        <td>{{ assign.title }}</td>
-                        <td>{{ assign.due_date }}</td>
-                        <td><a href="{{ assign.question_doc.url }}" target="_blank" class="download-btn" style="text-decoration: none; font-size: 14px; padding: 5px 10px;">Download PDF</a></td>
-                        <td>
-                            {% if assign.id in submitted_assignment_ids %}
-                                <span style="color: green; font-weight: bold;">Submitted</span>
-                            {% else %}
-                                <form action="{% url 'submit_assignment' %}" method="POST" enctype="multipart/form-data" style="display: inline-block;">
-                                    {% csrf_token %}
-                                    <input type="hidden" name="assignment_id" value="{{ assign.id }}">
-                                    <input type="file" accept="application/pdf" name="submission_doc" required style="max-width: 150px;">
-                                    <button type="submit" class="upload-btn" style="padding: 5px 10px; font-size: 14px;">Submit</button>
-                                </form>
+        {% if student_subjects %}
+            {% for sub in student_subjects %}
+            <div class="card" style="margin-bottom: 25px;">
+                <h3 style="color: #4f46e5; border-bottom: 2px solid #eef2ff; padding-bottom: 10px;">{{ sub }}</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Title</th>
+                            <th>Due Date</th>
+                            <th>Question File</th>
+                            <th>Your Submission</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for assign in assignments %}
+                            {% if assign.subject == sub %}
+                            <tr>
+                                <td>{{ assign.title }}</td>
+                                <td>{{ assign.due_date }}</td>
+                                <td><a href="{{ assign.question_doc.url }}" target="_blank" class="download-btn" style="text-decoration: none; font-size: 14px; padding: 5px 10px;">Download PDF</a></td>
+                                <td>
+                                    {% if assign.id in submitted_assignment_ids %}
+                                        <span style="color: green; font-weight: bold;">Submitted</span>
+                                    {% else %}
+                                        <form action="{% url 'submit_assignment' %}" method="POST" enctype="multipart/form-data" style="display: inline-block;">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="assignment_id" value="{{ assign.id }}">
+                                            <input type="file" accept="application/pdf" name="submission_doc" required style="max-width: 150px;">
+                                            <button type="submit" class="upload-btn" style="padding: 5px 10px; font-size: 14px;">Submit</button>
+                                        </form>
+                                    {% endif %}
+                                </td>
+                            </tr>
                             {% endif %}
-                        </td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-            {% else %}
-            <p>No assignments posted yet.</p>
-            {% endif %}
-        </div>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="card"><p>No subjects allocated or no class assigned.</p></div>
+        {% endif %}
     </div>
 
     <!-- NOTIFICATIONS SECTION -->
     <div id="notificationsSection" style="display:none;">
         <h1>Notifications</h1>
-        <div class="card" id="notificationCard">
-            <ul id="notificationsList">
+        <div id="notificationsList">
+            {% if notifications %}
                 {% for note in notifications %}
-                    <li>{{ note }}</li>
+                <div class="notification">
+                    <strong>HOD ({{ note.sender.first_name }} {{ note.sender.last_name }}):</strong><br>
+                    {{ note.message }}
+                    <br><small style="color: gray;">{{ note.created_at|date:"M d, Y h:i A" }}</small>
+                </div>
                 {% endfor %}
-            </ul>
+            {% else %}
+                <p>No new notifications.</p>
+            {% endif %}
         </div>
     </div>
 
@@ -255,14 +397,28 @@
 let timetableData = {}; 
 
 // Initialize timetableData from Django context
+// Substitute logic mapping
+const subsData = {};
+{% for sub in subs_today %}
+    var sub_key = `{{ sub.original_timetable.class_name }}__{{ sub.original_timetable.day }}__{{ sub.period_number }}`;
+    subsData[sub_key] = "{{ sub.substitute_teacher.username }} (Sub)";
+{% endfor %}
+
 {% for entry in timetable %}
+    // Check if substituted based on key
+    var getPeriodStr = (periodNum, originalStr) => {
+        var key = `{{ entry.class_name }}__{{ entry.day }}__${periodNum}`;
+        // If there's a substitution, rewrite the subject slightly to reflect it
+        return subsData[key] ? `[SUBSTITUTION] ${subsData[key]} replaces ${originalStr}` : originalStr;
+    };
+
     timetableData["{{ entry.day }}"] = {
-        1: "{{ entry.period1|escapejs }}",
-        2: "{{ entry.period2|escapejs }}",
-        3: "{{ entry.period3|escapejs }}",
-        4: "{{ entry.period4|escapejs }}",
-        5: "{{ entry.period5|escapejs }}",
-        6: "{{ entry.period6|escapejs }}"
+        1: getPeriodStr(1, "{{ entry.period1|escapejs }}"),
+        2: getPeriodStr(2, "{{ entry.period2|escapejs }}"),
+        3: getPeriodStr(3, "{{ entry.period3|escapejs }}"),
+        4: getPeriodStr(4, "{{ entry.period4|escapejs }}"),
+        5: getPeriodStr(5, "{{ entry.period5|escapejs }}"),
+        6: getPeriodStr(6, "{{ entry.period6|escapejs }}")
     };
 {% endfor %}
 

@@ -5,56 +5,94 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Signup - MySchool</title>
     <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
         body {
             margin: 0;
-            display: flex;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+            background: #f3f4f6;
             height: 100vh;
+            display: flex;
             justify-content: center;
             align-items: center;
-            background: #eef2ff;
-            font-family: Arial;
+            color: #1f2937;
         }
+
         .signup-card {
-            width: 420px;
-            background: white;
-            padding: 30px;
-            border-radius: 12px;
-            box-shadow: 0 15px 40px rgba(0,0,0,0.08);
-        }
-        h2 {
+            width: 100%;
+            max-width: 420px;
+            background: #ffffff;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
             text-align: center;
-            color: #1e3a8a;
-            margin-bottom: 15px;
+            box-sizing: border-box;
         }
+
+        h2 {
+            font-size: 28px;
+            margin-bottom: 25px;
+            color: #111827;
+            font-weight: 700;
+        }
+
         label {
-            font-weight: bold;
             display: block;
-            margin-top: 12px;
+            text-align: left;
+            font-weight: 500;
+            color: #6b7280;
+            margin-bottom: 8px;
         }
+
         input, select {
             width: 100%;
-            padding: 12px;
-            border-radius: 6px;
-            border: 1px solid #ccc;
-            margin-top: 5px;
+            padding: 14px;
+            border-radius: 12px;
+            border: 1px solid #e5e7eb;
+            background: #f9fafb;
+            color: #1f2937;
+            font-size: 15px;
+            margin-bottom: 20px;
+            box-sizing: border-box;
+            transition: all 0.3s ease;
+            outline: none;
+            font-family: 'Inter', sans-serif;
         }
+
+        input:focus, select:focus {
+            border-color: #6366f1;
+            background: #ffffff;
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+        }
+
         button {
             width: 100%;
-            padding: 12px;
-            margin-top: 20px;
-            background: #1e3a8a;
+            padding: 14px;
+            background: #6366f1;
             color: white;
             border: none;
-            font-size: 16px;
-            border-radius: 6px;
+            border-radius: 12px;
             cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            margin-top: 10px;
+            transition: all 0.3s ease;
         }
+
         button:hover {
-            background: #3b82f6;
+            background: #4f46e5;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.2);
         }
+
         .messages {
-            color: red;
-            margin-bottom: 10px;
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-size: 14px;
         }
     </style>
 </head>

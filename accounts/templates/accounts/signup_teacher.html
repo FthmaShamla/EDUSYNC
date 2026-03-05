@@ -2,85 +2,113 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Teacher Signup</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <style>
-        body {
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+        * {
             margin: 0;
             padding: 0;
-            font-family: 'Poppins', Arial, sans-serif;
-            background: linear-gradient(135deg, #6366f1, #7c3aed, #a78bfa);
-            height: 100vh;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #111827;
+            min-height: 100vh;
             display: flex;
             justify-content: center;
-            align-items: center;
+            align-items: flex-start;
+            padding: 40px 20px;
         }
 
         .form-box {
-            width: 420px;
-            background: rgba(255, 255, 255, 0.15);
-            padding: 40px 35px;
-            border-radius: 18px;
-            backdrop-filter: blur(12px);
-            box-shadow: 0 12px 35px rgba(0,0,0,0.25);
-            color: white;
-            text-align: center;
+            width: 100%;
+            max-width: 500px;
+            background: #1f2937;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            border: 1px solid #374151;
         }
 
         h2 {
-            margin-bottom: 25px;
+            text-align: center;
             font-size: 28px;
+            margin-bottom: 30px;
+            color: #f9fafb;
+            font-weight: 700;
         }
 
         .input-group {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            margin-bottom: 15px;
-            width: 100%;
+            margin-bottom: 18px;
         }
 
-        input {
-            width: 80%;
-            padding: 12px;
-            border-radius: 8px;
-            background: rgba(255, 255, 255, 0.25);
-            border: 1px solid rgba(255,255,255,0.4);
-            color: white;
+        label {
+            font-size: 14px;
+            font-weight: 500;
+            color: #e5e7eb;
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 14px;
+            border-radius: 12px;
+            border: 1px solid #4b5563;
+            background: #374151;
+            color: #f9fafb;
             font-size: 15px;
             outline: none;
-            transition: 0.3s;
-            text-align: left;
+            transition: 0.3s ease;
+            font-family: 'Inter', sans-serif;
         }
 
-        input::placeholder {
-            color: rgba(255,255,255,0.7);
+        input:focus, select:focus {
+            border-color: #818cf8;
+            background: #1f2937;
+            box-shadow: 0 0 0 4px rgba(129, 140, 248, 0.2);
         }
 
-        input:focus {
-            background: rgba(255,255,255,0.35);
-            border-color: #c7d2fe;
+        select[multiple] {
+            height: 200px;
         }
 
         button {
-            width: 60%;
+            width: 100%;
             padding: 14px;
-            border: none;
-            background: #4338ca;
+            margin-top: 15px;
+            background: #7c3aed;
             color: white;
-            border-radius: 10px;
-            cursor: pointer;
-            margin-top: 20px;
+            border: none;
+            border-radius: 12px;
             font-size: 16px;
-            transition: 0.3s;
             font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s ease;
         }
 
         button:hover {
-            background: #3730a3;
+            background: #6d28d9;
             transform: translateY(-2px);
+            box-shadow: 0 8px 18px rgba(124, 58, 237, 0.3);
         }
+
+        .note {
+            font-size: 13px;
+            color: #9ca3af;
+            margin-bottom: 8px;
+        }
+
+        @media (max-width: 600px) {
+            .form-box {
+                padding: 25px;
+            }
+        }
+
     </style>
 </head>
 <body>
@@ -112,22 +140,76 @@
         </div>
 
         <div class="input-group">
-            <select name="subject" required style="width: 80%; padding: 12px; border-radius: 8px; background: rgba(255, 255, 255, 0.25); border: 1px solid rgba(255,255,255,0.4); color: white; font-size: 15px; outline: none; text-align: left;">
-                <option value="" style="color: black;" disabled selected>Select Subject</option>
-                <option value="Maths" style="color: black;">Maths</option>
-                <option value="Physics" style="color: black;">Physics</option>
-                <option value="Chemistry" style="color: black;">Chemistry</option>
-                <option value="English" style="color: black;">English</option>
-                <option value="IIT" style="color: black;">IIT</option>
-                <option value="PSP" style="color: black;">PSP</option>
-                <option value="PIC" style="color: black;">PIC</option>
-                <option value="CO" style="color: black;">CO</option>
-                <option value="CCN" style="color: black;">CCN</option>
-                <option value="OOP" style="color: black;">OOP</option>
+            <select name="department" required>
+                <option value="" disabled selected>Select Department</option>
+                <option value="Computer Engineering">Computer Engineering</option>
+                <option value="Mechanical Engineering">Mechanical Engineering</option>
+                <option value="Civil Engineering">Civil Engineering</option>
+            </select>
+        </div>
+
+        <div class="input-group">
+            <label>Subjects (Hold Ctrl/Cmd to select multiple)</label>
+            <select name="subject" multiple required>
+                <!-- KEEPING ALL YOUR SUBJECTS EXACTLY SAME -->
+                <option value="Communication Skills in English">Communication Skills in English</option>
+                <option value="Mathematics I">Mathematics I</option>
+                <option value="Applied Physics I">Applied Physics I</option>
+                <option value="Applied Chemistry">Applied Chemistry</option>
+                <option value="Engineering Graphics">Engineering Graphics</option>
+                <option value="Computer Organisation">Computer Organisation</option>
+                <option value="Programming in C">Programming in C</option>
+                <option value="Database Management Systems">Database Management Systems</option>
+                <option value="Digital Computer Fundamentals">Digital Computer Fundamentals</option>
+                <option value="Project Management and Software Engineering">Project Management and Software Engineering</option>
+                <option value="Embedded System and Real Time Operating System">Embedded System and Real Time Operating System</option>
+                <option value="Operating System">Operating System</option>
+                <option value="Virtualisation Technology and Cloud Computing">Virtualisation Technology and Cloud Computing</option>
+                <option value="Mathematics II">Mathematics II</option>
+                <option value="Applied Physics II">Applied Physics II</option>
+                <option value="Environmental Science">Environmental Science</option>
+                <option value="Fundamentals of Electrical & Electronics Engineering">Fundamentals of Electrical & Electronics Engineering</option>
+                <option value="Problem Solving and Programming">Problem Solving and Programming</option>
+                <option value="Object Oriented Programming">Object Oriented Programming</option>
+                <option value="Computer Communication and Networks">Computer Communication and Networks</option>
+                <option value="Data Structures">Data Structures</option>
+                <option value="Community Skills in Indian Knowledge System">Community Skills in Indian Knowledge System</option>
+                <option value="Entrepreneurship and Startup">Entrepreneurship and Startup</option>
+                <option value="Contemporary Electronics">Contemporary Electronics</option>
+                <option value="Internet of Things">Internet of Things</option>
+                <option value="Indian Constitution">Indian Constitution</option>
+
+                <option value="Applied Physics Lab">Applied Physics Lab</option>
+                <option value="Applied Chemistry Lab">Applied Chemistry Lab</option>
+                <option value="Introduction to IT Systems Lab">Introduction to IT Systems Lab</option>
+                <option value="Engineering Workshop Practice lab">Engineering Workshop Practice lab</option>
+                <option value="Sports and Yoga">Sports and Yoga</option>
+                <option value="Programming in C Lab">Programming in C Lab</option>
+                <option value="Database Management System Lab">Database Management System Lab</option>
+                <option value="Digital Computer Fundamentals Lab">Digital Computer Fundamentals Lab</option>
+                <option value="Web Technology Lab">Web Technology Lab</option>
+                <option value="Computer System Hardware Lab">Computer System Hardware Lab</option>
+                <option value="Embedded Systems and Real Time Operating System Lab">Embedded Systems and Real Time Operating System Lab</option>
+                <option value="System Administration Lab">System Administration Lab</option>
+                <option value="Virtualisation Technology and Cloud Computing Lab">Virtualisation Technology and Cloud Computing Lab</option>
+                <option value="Seminar">Seminar</option>
+                <option value="Communication Skills in English Lab">Communication Skills in English Lab</option>
+                <option value="Fundamentals of Electrical & Electronics Engineering Lab">Fundamentals of Electrical & Electronics Engineering Lab</option>
+                <option value="Problem Solving and Programming Lab">Problem Solving and Programming Lab</option>
+                <option value="Object Oriented Programming Lab">Object Oriented Programming Lab</option>
+                <option value="Web Programming Lab">Web Programming Lab</option>
+                <option value="Data Structures Lab">Data Structures Lab</option>
+                <option value="Application Development Lab">Application Development Lab</option>
+                <option value="Computer Network Engineering Lab">Computer Network Engineering Lab</option>
+                <option value="Smart Device Programming Lab">Smart Device Programming Lab</option>
+                <option value="Internet of Things Lab">Internet of Things Lab</option>
+                <option value="Minor Project">Minor Project</option>
+                <option value="Major Project">Major Project</option>
             </select>
         </div>
 
         <button type="submit">Create Teacher Account</button>
+
     </form>
 </div>
 

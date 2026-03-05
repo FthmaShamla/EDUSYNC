@@ -5,92 +5,185 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Teacher Dashboard</title>
     <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
         body {
             margin: 0;
-            font-family: Arial, sans-serif;
-            background: #f4f6f8;
+            font-family: 'Inter', sans-serif;
+            background: #111827;
+            color: #f9fafb;
         }
 
         /* Sidebar */
         .sidebar {
             height: 100vh;
             width: 250px;
-            background: #4f46e5;
-            color: white;
+            background: #1f2937;
+            color: #9ca3af;
             position: fixed;
-            padding-top: 20px;
+            padding-top: 30px;
+            box-shadow: 2px 0 15px rgba(0,0,0,0.5);
+            z-index: 100;
         }
 
         .sidebar h2 {
             text-align: center;
-            margin-bottom: 30px;
+            color: #818cf8;
+            margin-bottom: 40px;
+            font-weight: 800;
+            font-size: 24px;
+            letter-spacing: -0.5px;
         }
 
         .sidebar a {
             display: block;
-            color: white;
-            padding: 15px 20px;
+            color: #9ca3af;
+            padding: 12px 20px;
             text-decoration: none;
-            transition: 0.3s;
+            margin: 8px 20px;
+            border-radius: 12px;
+            font-weight: 500;
+            transition: all 0.3s ease;
         }
 
         .sidebar a:hover {
-            background: #4338ca;
+            background: #374151;
+            color: #818cf8;
+            font-weight: 600;
         }
 
         /* Main content */
         .main {
             margin-left: 250px;
-            padding: 30px;
+            padding: 30px 40px;
         }
 
         .card {
-            background: white;
-            padding: 20px;
-            border-radius: 12px;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
-            margin-bottom: 20px;
+            background: #1f2937;
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+            margin-bottom: 25px;
+            border: 1px solid #374151;
         }
 
         table {
             width: 100%;
-            border-collapse: collapse;
-            text-align: center;
+            border-collapse: separate;
+            border-spacing: 0;
+            text-align: left;
+            table-layout: fixed;
         }
 
         th, td {
-            border: 1px solid #ddd;
-            padding: 10px;
+            padding: 15px;
+            border-bottom: 1px solid #374151;
+            word-wrap: break-word;
         }
 
         th {
-            background: #eef2ff;
+            background: #1f2937;
+            color: #9ca3af;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 0.05em;
+            border-bottom: 2px solid #374151;
         }
 
-        h1 {
-            color: #1f2937;
+        td {
+            color: #e5e7eb;
         }
 
-        .upload-btn {
+        h1, h3 {
+            color: #f9fafb;
+            font-weight: 700;
+        }
+        
+        h1 { margin-bottom: 30px; }
+
+        /* Inputs & Form Overrides for Dark Mode */
+        input[type="text"], input[type="file"], input[type="date"], select, textarea {
+            background-color: #374151 !important;
+            color: #f9fafb !important;
+            border: 1px solid #4b5563 !important;
+            border-radius: 8px;
+        }
+        input::placeholder {
+            color: #9ca3af !important;
+        }
+
+        /* Buttons */
+        .upload-btn, .download-btn, .send-btn, .class-btn, .period-btn {
             padding: 10px 20px;
             border: none;
-            border-radius: 5px;
-            background-color: #4f46e5;
+            border-radius: 10px;
             color: white;
+            font-weight: 500;
             cursor: pointer;
             margin-top: 10px;
+            margin-right: 5px;
+            transition: all 0.2s;
         }
 
-        .upload-btn:hover {
-            background-color: #4338ca;
+        .upload-btn, .send-btn, .class-btn, .period-btn {
+            background-color: #4f46e5;
+        }
+
+        .upload-btn:hover, .send-btn:hover, .class-btn:hover, .period-btn:hover {
+            background-color: #6366f1;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.4);
+        }
+
+        .download-btn {
+            background-color: #059669;
+        }
+
+        .download-btn:hover {
+            background-color: #10b981;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
         }
 
         .notification {
-            background-color: #eef2ff;
-            border-left: 5px solid #4f46e5;
-            padding: 15px;
-            margin-bottom: 10px;
-            border-radius: 5px;
+            background-color: #1f2937;
+            border-left: 4px solid #818cf8;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            border: 1px solid #374151;
+        }
+
+        .welcome-banner {
+            background: linear-gradient(135deg, #3730a3 0%, #312e81 100%);
+            border-radius: 20px;
+            padding: 35px;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            border: 1px solid #4338ca;
+        }
+
+        .welcome-banner h1 {
+            margin: 0;
+            color: #e0e7ff;
+            font-size: 2rem;
+            margin-bottom: 5px;
+        }
+        .welcome-banner p {
+            color: #4338ca;
+            margin-top: 5px;
+            font-size: 1.1rem;
+            margin-bottom: 0;
+        }
+
+        #classButtons {
+            margin-top: 20px;
+            margin-bottom: 20px;
         }
     </style>
 </head>
@@ -102,37 +195,67 @@
     <a href="#" onclick="showTimetable()">Timetable</a>
     <a href="#" onclick="showAttendance()">Attendance</a>
     <a href="#" onclick="showAssignments()">Assignments</a>
+    <a href="#" onclick="showLeaveRequests()">Leave Requests</a>
     <a href="#" onclick="showNotifications()">Notifications</a>
     <a href="{% url 'logout' %}">Logout</a>
 </div>
 
 <div class="main">
 
-    <!-- DASHBOARD CONTENT -->
     <div id="dashboardSection">
-        <h1>Welcome, {{ user.first_name }}</h1>
-
-        <div class="card">
-            <h3>Today's Schedule</h3>
-            <p>No classes scheduled for today</p>
+        <div style="background: white; padding: 15px 25px; border-radius: 12px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 25px; box-shadow: 0 4px 15px rgba(0,0,0,0.02);">
+            <label style="font-weight: 600; color: #1f2937; margin: 0;">Dashboard Subject Filter:</label>
+            <select class="subject-filter-dropdown" onchange="filterTablesBySubject(this.value)" style="padding: 10px 15px; font-size: 14px; border-radius: 8px; border: 1px solid #e5e7eb; outline: none; background: #f9fafb; min-width: 200px; font-family: 'Inter', sans-serif;">
+                <option value="ALL">Overview (All Subjects)</option>
+                {% for sub in teacher_subjects %}
+                    <option value="{{ sub }}">{{ sub }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="welcome-banner">
+            <div>
+                <h1>Welcome back, {{ user.first_name }}!</h1>
+                <p>Manage your classes, assignments, and attendance here.</p>
+            </div>
         </div>
 
-        <div class="card">
-            <h3>My Subjects</h3>
-            <ul>
-                <li>Computer Science</li>
-                <li>Data Structures</li>
-                <li>Operating Systems</li>
-            </ul>
+        <!-- ALL SUBJECTS DEFAULT VIEW -->
+        <div id="allSubjectsOverview" class="subject-panel" data-subject="ALL">
+            <div class="card">
+                <h3>Assigned Subjects</h3>
+                {% if teacher_subjects %}
+                <ul style="color: #4b5563; line-height: 1.8;">
+                    {% for sub in teacher_subjects %}
+                    <li><strong>{{ sub }}</strong> </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p style="color: #6b7280;">No subjects currently assigned to your profile.</p>
+                {% endif %}
+            </div>
+            <div class="card">
+                <h3>Quick Start</h3>
+                <p style="color: #6b7280; line-height: 1.6;">Use the <strong>Dashboard Subject Filter</strong> above to isolate your view. Selecting a subject will automatically filter your upcoming schedule, pending assignments, and attendance logs to match.</p>
+            </div>
         </div>
 
-        <div class="card">
-            <h3>Pending Tasks</h3>
-            <ul>
-                <li>Upload Assignment for CS101</li>
-                <li>Review Student Submissions</li>
-            </ul>
+        <!-- SPECIFIC SUBJECT VIEWS -->
+        {% for sub in teacher_subjects %}
+        <div class="subject-panel" data-subject="{{ sub }}" style="display:none;">
+            <div class="card">
+                <h3>{{ sub }} - Today's Schedule</h3>
+                <p>Check the main 'Timetable' tab for your complete class timings.</p>
+            </div>
+            
+            <div class="card">
+                <h3>{{ sub }} - Pending Tasks</h3>
+                <ul>
+                    <li>Upload new Assignments for {{ sub }} via the Assignments tab.</li>
+                    <li>Review Submissions for {{ sub }}.</li>
+                </ul>
+            </div>
         </div>
+        {% endfor %}
     </div>
 
     <!-- TIMETABLE SECTION -->
@@ -143,12 +266,11 @@
         <div class="card" style="text-align:center; margin-bottom: 20px;">
             <select id="classSelector" onchange="showClassTimetable(this.value)" style="padding: 10px; font-size: 16px;">
                 <option value="">-- Select Class --</option>
-                <option value="CPS1">CPS1</option>
-                <option value="CPS2">CPS2</option>
-                <option value="CPS3">CPS3</option>
-                <option value="CPS4">CPS4</option>
-                <option value="CPS5">CPS5</option>
-                <option value="CPS6">CPS6</option>
+                {% for cls in teacher_classes %}
+                <option value="{{ cls }}">{{ cls }}</option>
+                {% empty %}
+                <option value="" disabled>No classes assigned yet</option>
+                {% endfor %}
             </select>
         </div>
 
@@ -195,7 +317,11 @@
                 </div>
                 <div style="margin-bottom: 10px;">
                     <label>Subject:</label>
-                    <input type="text" name="subject" value="{{ user.teacher_subject|default:'' }}" required style="padding: 5px;" {% if user.teacher_subject %}readonly{% endif %}>
+                    <select name="subject" required style="padding: 5px;">
+                        {% for sub in teacher_subjects %}
+                            <option value="{{ sub }}">{{ sub }}</option>
+                        {% endfor %}
+                    </select>
                 </div>
                 <div style="margin-bottom: 10px;">
                     <label>Date:</label>
@@ -207,6 +333,16 @@
                 </div>
                 <button type="submit" class="upload-btn">Upload PDF</button>
             </form>
+        </div>
+
+        <div style="margin-bottom: 20px;">
+            <label style="font-weight: bold; margin-right: 10px;">Filter Records by Subject:</label>
+            <select class="subject-filter-dropdown" onchange="filterTablesBySubject(this.value)" style="padding: 8px; font-size: 15px; border-radius: 5px;">
+                <option value="ALL">All Subjects</option>
+                {% for sub in teacher_subjects %}
+                    <option value="{{ sub }}">{{ sub }}</option>
+                {% endfor %}
+            </select>
         </div>
 
         <div class="card">
@@ -260,9 +396,13 @@
                         <option value="CPS6">CPS6</option>
                     </select>
                 </div>
-                <div style="margin-bottom: 10px;">
-                    <label>Subject:</label>
-                    <input type="text" name="subject" value="{{ user.teacher_subject|default:'' }}" required style="padding: 5px; width: 100%; box-sizing: border-box;" {% if user.teacher_subject %}readonly{% endif %}>
+                <div style="margin-bottom: 15px;">
+                    <label>Subject:</label><br>
+                    <select name="subject" required style="width: 100%; padding: 8px; margin-top: 5px; box-sizing: border-box;">
+                        {% for sub in teacher_subjects %}
+                            <option value="{{ sub }}">{{ sub }}</option>
+                        {% endfor %}
+                    </select>
                 </div>
                 <div style="margin-bottom: 10px;">
                     <label>Assignment Title:</label>
@@ -278,6 +418,16 @@
                 </div>
                 <button type="submit" class="upload-btn" style="width: 100%;">Upload Assignment</button>
             </form>
+        </div>
+
+        <div style="margin-bottom: 20px; text-align: left;">
+            <label style="font-weight: bold; margin-right: 10px;">Filter Assignments by Subject:</label>
+            <select class="subject-filter-dropdown" onchange="filterTablesBySubject(this.value)" style="padding: 8px; font-size: 15px; border-radius: 5px;">
+                <option value="ALL">All Subjects</option>
+                {% for sub in teacher_subjects %}
+                    <option value="{{ sub }}">{{ sub }}</option>
+                {% endfor %}
+            </select>
         </div>
 
         <div class="card">
@@ -317,6 +467,7 @@
                 <thead>
                     <tr>
                         <th>Class</th>
+                        <th>Subject</th>
                         <th>Student Name</th>
                         <th>Assignment Title</th>
                         <th>Submitted On</th>
@@ -327,6 +478,7 @@
                     {% for sub in submissions %}
                     <tr>
                         <td>{{ sub.student.student_class }}</td>
+                        <td>{{ sub.assignment.subject }}</td>
                         <td>{{ sub.student.first_name }} {{ sub.student.last_name }} ({{ sub.student.reg_no }})</td>
                         <td>{{ sub.assignment.title }}</td>
                         <td>{{ sub.submitted_at|date:"M d, Y H:i" }}</td>
@@ -341,20 +493,82 @@
         </div>
     </div>
 
+    <!-- LEAVE REQUESTS SECTION -->
+    <div id="leaveSection" style="display:none;">
+        <h1>Leave Requests</h1>
+
+        <div class="card">
+            <h3>Request Leave</h3>
+            <form action="{% url 'request_leave' %}" method="POST" style="max-width: 400px;">
+                {% csrf_token %}
+                <div style="margin-bottom: 15px;">
+                    <label>Date of Absence:</label><br>
+                    <input type="date" name="leave_date" required style="width: 100%; padding: 8px; margin-top: 5px; box-sizing: border-box;">
+                </div>
+                <div style="margin-bottom: 15px;">
+                    <label>Reason / Message (Optional):</label><br>
+                    <textarea name="message" rows="3" style="width: 100%; padding: 8px; margin-top: 5px; box-sizing: border-box;"></textarea>
+                </div>
+                <button type="submit" class="upload-btn" style="width: 100%;">Submit to HOD</button>
+            </form>
+        </div>
+
+        <div class="card" style="margin-top: 20px;">
+            <h3>My Leave History</h3>
+            {% if leave_requests %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date of Leave</th>
+                        <th>Submitted On</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for req in leave_requests %}
+                    <tr>
+                        <td>{{ req.leave_date|date:"M d, Y" }}</td>
+                        <td>{{ req.created_at|date:"M d, Y" }}</td>
+                        <td>
+                            {% if req.status == 'Pending' %}
+                                <span style="color: orange; font-weight: bold;">Pending</span>
+                            {% elif req.status == 'Approved' or req.status == 'Auto-Scheduled' %}
+                                <span style="color: green; font-weight: bold;">{{ req.status }}</span>
+                            {% else %}
+                                <span style="color: red; font-weight: bold;">{{ req.status }}</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p>You haven't submitted any leave requests yet.</p>
+            {% endif %}
+        </div>
+    </div>
+
     <!-- NOTIFICATIONS SECTION -->
     <div id="notificationsSection" style="display:none;">
         <h1>Notifications</h1>
         <div id="notificationsList">
-            <!-- Notifications will appear here -->
+            {% if notifications %}
+                {% for note in notifications %}
+                <div class="notification">
+                    <strong>HOD ({{ note.sender.first_name }} {{ note.sender.last_name }}):</strong><br>
+                    {{ note.message }}
+                    <br><small style="color: gray;">{{ note.created_at|date:"M d, Y h:i A" }}</small>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p>No new notifications.</p>
+            {% endif %}
         </div>
     </div>
 
 </div>
 
 <script>
-let notifications = [
-    "HOD: Today you have class due to the absence of another teacher."
-];
 
 // Simulate student submissions
 let studentSubmissions = [];
@@ -362,17 +576,31 @@ let studentSubmissions = [];
 let timetableData = {}; 
 
 // Initialize timetableData from Django context
+// Initialize timetableData from Django context
+// Create an object mapped by day, mapped by class, mapped by period : subject strings
+const subsData = {};
+{% for sub in subs_today %}
+    var sub_num = String({{ sub.id }});
+    var sub_key_{{ sub.id }} = `{{ sub.original_timetable.class_name }}__{{ sub.original_timetable.day }}__{{ sub.period_number }}`;
+    subsData[sub_key_{{ sub.id }}] = "{{ sub.substitute_teacher.username }} (Sub)";
+{% endfor %}
+
+const getPeriodStr = (key, originalStr) => {
+    return subsData[key] ? `[SUBSTITUTION] ${subsData[key]} replaces ${originalStr}` : originalStr;
+};
+
 {% for entry in timetable %}
     if (!timetableData["{{ entry.class_name }}"]) {
         timetableData["{{ entry.class_name }}"] = {};
     }
+
     timetableData["{{ entry.class_name }}"]["{{ entry.day }}"] = {
-        1: "{{ entry.period1|escapejs }}",
-        2: "{{ entry.period2|escapejs }}",
-        3: "{{ entry.period3|escapejs }}",
-        4: "{{ entry.period4|escapejs }}",
-        5: "{{ entry.period5|escapejs }}",
-        6: "{{ entry.period6|escapejs }}"
+        1: getPeriodStr(`{{ entry.class_name }}__{{ entry.day }}__1`, "{{ entry.period1|escapejs }}"),
+        2: getPeriodStr(`{{ entry.class_name }}__{{ entry.day }}__2`, "{{ entry.period2|escapejs }}"),
+        3: getPeriodStr(`{{ entry.class_name }}__{{ entry.day }}__3`, "{{ entry.period3|escapejs }}"),
+        4: getPeriodStr(`{{ entry.class_name }}__{{ entry.day }}__4`, "{{ entry.period4|escapejs }}"),
+        5: getPeriodStr(`{{ entry.class_name }}__{{ entry.day }}__5`, "{{ entry.period5|escapejs }}"),
+        6: getPeriodStr(`{{ entry.class_name }}__{{ entry.day }}__6`, "{{ entry.period6|escapejs }}")
     };
 {% endfor %}
 
@@ -426,10 +654,14 @@ function showAssignments() {
     document.getElementById("assignmentsSection").style.display = "block";
 }
 
+function showLeaveRequests() {
+    hideAllSections();
+    document.getElementById("leaveSection").style.display = "block";
+}
+
 function showNotifications() {
     hideAllSections();
     document.getElementById("notificationsSection").style.display = "block";
-    renderNotifications();
 }
 
 function hideAllSections() {
@@ -437,17 +669,56 @@ function hideAllSections() {
     document.getElementById("timetableSection").style.display = "none";
     document.getElementById("attendanceSection").style.display = "none";
     document.getElementById("assignmentsSection").style.display = "none";
+    document.getElementById("leaveSection").style.display = "none";
     document.getElementById("notificationsSection").style.display = "none";
 }
 
-function renderNotifications() {
-    const list = document.getElementById("notificationsList");
-    list.innerHTML = "";
-    notifications.forEach(note => {
-        const div = document.createElement("div");
-        div.className = "notification";
-        div.textContent = note;
-        list.appendChild(div);
+// Notifications rendered by Django template
+
+function filterTablesBySubject(subject) {
+    if(!subject) return;
+
+    // Sync all dropdowns explicitly so switching tabs maintains accurate UI
+    const dropdowns = document.querySelectorAll('.subject-filter-dropdown');
+    dropdowns.forEach(dd => {
+        dd.value = subject;
+    });
+
+    // Filter Dashboard Overview Panels
+    const panels = document.querySelectorAll('#dashboardSection .subject-panel');
+    panels.forEach(panel => {
+        if (subject === "ALL") {
+            panel.style.display = panel.getAttribute('data-subject') === "ALL" ? 'block' : 'none';
+        } else {
+            panel.style.display = panel.getAttribute('data-subject') === subject ? 'block' : 'none';
+        }
+    });
+
+    // Filter Attendance Docs
+    const attendanceRows = document.querySelectorAll('#attendanceSection tbody tr');
+    attendanceRows.forEach(row => {
+        if (!row.cells || row.cells.length < 3) return;
+        const rowSubject = row.cells[2].textContent.trim();
+        if (subject === "ALL" || rowSubject === subject) row.style.display = '';
+        else row.style.display = 'none';
+    });
+
+    // Filter Assignments Overview
+    const assignmentRows = document.querySelectorAll('#assignmentsSection > .card:nth-of-type(2) tbody tr');
+    assignmentRows.forEach(row => {
+        if (!row.cells || row.cells.length < 2) return;
+        const rowSubject = row.cells[1].textContent.trim();
+        if (subject === "ALL" || rowSubject === subject) row.style.display = '';
+        else row.style.display = 'none';
+    });
+
+    // Filter Student Submissions
+    const submissionRows = document.querySelectorAll('#assignmentsSection > .card:nth-of-type(3) tbody tr');
+    submissionRows.forEach(row => {
+        if (!row.cells || row.cells.length < 2) return;
+        const rowSubject = row.cells[1].textContent.trim();
+        if (subject === "ALL" || rowSubject === subject) row.style.display = '';
+        else row.style.display = 'none';
     });
 }
 </script>
