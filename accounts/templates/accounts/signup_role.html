@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <title>Select Role - EduSync</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
@@ -73,11 +75,27 @@
             box-shadow: 0 8px 18px rgba(124, 58, 237, 0.35);
         }
 
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #9ca3af;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 25px;
+            transition: color 0.2s;
+        }
+        .back-btn:hover {
+            color: #818cf8;
+        }
+
     </style>
 </head>
 <body>
 
 <div class="box">
+    <a href="{% url 'welcome' %}" class="back-btn"><i class="fas fa-arrow-left"></i> Back to Home</a>
     <h2>Select Your Role</h2>
 
     <!-- URLs NOT CHANGED -->

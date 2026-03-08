@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Teacher Dashboard</title>
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
@@ -21,32 +23,37 @@
             background: #1f2937;
             color: #9ca3af;
             position: fixed;
-            padding-top: 30px;
+            padding-top: 15px;
             box-shadow: 2px 0 15px rgba(0,0,0,0.5);
             z-index: 100;
+            overflow-y: auto;
         }
 
         .sidebar h2 {
-            text-align: center;
-            color: #818cf8;
-            margin-bottom: 40px;
-            font-weight: 800;
-            font-size: 24px;
-            letter-spacing: -0.5px;
+            display: none;
         }
 
         .sidebar a {
-            display: block;
+            display: flex;
+            align-items: center;
+            gap: 12px;
             color: #9ca3af;
-            padding: 12px 20px;
+            padding: 10px 20px;
             text-decoration: none;
-            margin: 8px 20px;
-            border-radius: 12px;
+            margin: 4px 15px;
+            border-radius: 10px;
             font-weight: 500;
+            font-size: 13px;
             transition: all 0.3s ease;
         }
 
-        .sidebar a:hover {
+        .sidebar a i {
+            font-size: 1.1rem;
+            width: 20px;
+            text-align: center;
+        }
+
+        .sidebar a:hover, .sidebar a.active {
             background: #374151;
             color: #818cf8;
             font-weight: 600;
@@ -189,18 +196,38 @@
 </head>
 <body>
 
-<div class="sidebar">
-    <h2>Teacher Dashboard</h2>
-    <a href="#" onclick="showDashboard()">My Classes</a>
-    <a href="#" onclick="showTimetable()">Timetable</a>
-    <a href="#" onclick="showAttendance()">Attendance</a>
-    <a href="#" onclick="showAssignments()">Assignments</a>
-    <a href="#" onclick="showLeaveRequests()">Leave Requests</a>
-    <a href="#" onclick="showNotifications()">Notifications</a>
-    <a href="{% url 'logout' %}">Logout</a>
+<div class="sidebar">    
+    <div style="text-align: center; margin-bottom: 15px; padding: 0 15px;">
+        <div style="width: 60px; height: 60px; border-radius: 50%; background: #374151; display: flex; align-items: center; justify-content: center; font-size: 25px; color: #9ca3af; margin: 0 auto 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.3);">
+            <i class="fas fa-user-tie"></i>
+        </div>
+        <div style="color: #f9fafb; font-weight: 700; font-size: 0.95rem; margin-bottom: 3px;">{{ user.first_name }} {{ user.last_name }}</div>
+        <div style="color: #818cf8; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; font-weight: 600; margin-bottom: 10px;">{{ user.role }}</div>
+        <button onclick="document.getElementById('editProfileModal').style.display='flex'" style="background: #374151; color: #e5e7eb; border: 1px solid #4b5563; padding: 6px 10px; border-radius: 8px; font-size: 0.8rem; cursor: pointer; transition: all 0.2s; width: 100%;">
+            <i class="fas fa-edit"></i> Edit Profile
+        </button>
+    </div>
+    
+    <hr style="border-color: #374151; margin-bottom: 10px; border-style: solid; border-width: 1px 0 0 0; width: 80%; margin-left: auto; margin-right: auto;">
+
+    <a href="#" onclick="showDashboard(this)" class="active"><i class="fas fa-home"></i> My Classes</a>
+    <a href="#" onclick="showTimetable(this)"><i class="fas fa-calendar-alt"></i> Timetable</a>
+    <a href="#" onclick="showAttendance(this)"><i class="fas fa-clipboard-check"></i> Attendance</a>
+    <a href="#" onclick="showAssignments(this)"><i class="fas fa-file-alt"></i> Assignments</a>
+    <a href="#" onclick="showLeaveRequests(this)"><i class="fas fa-envelope-open-text"></i> Leave Requests</a>
+    <a href="#" onclick="showNotifications(this)"><i class="fas fa-bell"></i> Notifications</a>
+    <a href="{% url 'logout' %}"><i class="fas fa-sign-out-alt"></i> Logout</a>
 </div>
 
 <div class="main">
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="notification" style="background-color: #065f46; color: #a7f3d0; border-left-color: #10b981; border: 1px solid #047857; font-weight: 500;">
+                <i class="fas fa-check-circle" style="margin-right: 8px;"></i> {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
 
     <div id="dashboardSection">
         <div style="background: white; padding: 15px 25px; border-radius: 12px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 25px; box-shadow: 0 4px 15px rgba(0,0,0,0.02);">
@@ -216,6 +243,21 @@
             <div>
                 <h1>Welcome back, {{ user.first_name }}!</h1>
                 <p>Manage your classes, assignments, and attendance here.</p>
+            </div>
+        </div>
+        
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 25px; margin-bottom: 30px;">
+            <div style="background: #1f2937; padding: 25px; border-radius: 16px; border: 1px solid #374151; box-shadow: 0 4px 15px rgba(0,0,0,0.1); border-left: 4px solid #4f46e5;">
+                <div style="color: #9ca3af; font-size: 13px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; font-weight: 600;">Classes Taught</div>
+                <div style="font-size: 28px; font-weight: 700; color: #f9fafb;">{{ teacher_classes|length }}</div>
+            </div>
+            <div style="background: #1f2937; padding: 25px; border-radius: 16px; border: 1px solid #374151; box-shadow: 0 4px 15px rgba(0,0,0,0.1); border-left: 4px solid #10b981;">
+                <div style="color: #9ca3af; font-size: 13px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; font-weight: 600;">Subjects Assigned</div>
+                <div style="font-size: 28px; font-weight: 700; color: #f9fafb;">{{ teacher_subjects|length }}</div>
+            </div>
+            <div style="background: #1f2937; padding: 25px; border-radius: 16px; border: 1px solid #374151; box-shadow: 0 4px 15px rgba(0,0,0,0.1); border-left: 4px solid #f59e0b;">
+                <div style="color: #9ca3af; font-size: 13px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; font-weight: 600;">Staff ID</div>
+                <div style="font-size: 28px; font-weight: 700; color: #f9fafb;">{{ user.staff_id }}</div>
             </div>
         </div>
 
@@ -262,36 +304,72 @@
     <div id="timetableSection" style="display:none;">
         <h1>Weekly Timetable</h1>
         
-        <!-- Select Class Button -->
-        <div class="card" style="text-align:center; margin-bottom: 20px;">
-            <select id="classSelector" onchange="showClassTimetable(this.value)" style="padding: 10px; font-size: 16px;">
-                <option value="">-- Select Class --</option>
-                {% for cls in teacher_classes %}
-                <option value="{{ cls }}">{{ cls }}</option>
-                {% empty %}
-                <option value="" disabled>No classes assigned yet</option>
-                {% endfor %}
-            </select>
-        </div>
+        <div style="display: grid; grid-template-columns: 1fr; gap: 30px;">
+            <!-- Odd Semester Timetable -->
+            <div class="card" style="box-shadow: 0 4px 15px rgba(0,0,0,0.2);">
+                <h3 style="border-bottom: 1px solid #374151; padding-bottom: 10px; margin-bottom: 20px; color: #818cf8; display: flex; align-items: center; gap: 10px;"><i class="fas fa-calendar-day"></i> Odd Semester (Classes: CPS1, CPS3, CPS5)</h3>
+                <div style="overflow-x: auto;">
+                    <table style="width: 100%; border-collapse: collapse;">
+                        <thead>
+                            <tr style="background: #374151; color: #e5e7eb;">
+                                <th style="padding: 12px; border: 1px solid #4b5563;">Day</th>
+                                <th style="padding: 12px; border: 1px solid #4b5563;">Period 1<br><small style="color:#9ca3af; font-weight:normal;">9:00–10:00</small></th>
+                                <th style="padding: 12px; border: 1px solid #4b5563;">Period 2<br><small style="color:#9ca3af; font-weight:normal;">10:00–11:00</small></th>
+                                <th style="padding: 12px; border: 1px solid #4b5563;">Period 3<br><small style="color:#9ca3af; font-weight:normal;">11:00–12:00</small></th>
+                                <th style="padding: 12px; border: 1px solid #4b5563;">Period 4<br><small style="color:#9ca3af; font-weight:normal;">12:00–1:00</small></th>
+                                <th style="padding: 12px; border: 1px solid #4b5563;">Period 5<br><small style="color:#9ca3af; font-weight:normal;">2:00–3:00</small></th>
+                                <th style="padding: 12px; border: 1px solid #4b5563;">Period 6<br><small style="color:#9ca3af; font-weight:normal;">3:00–4:00</small></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for day, periods in odd_timetable_matrix.items %}
+                            <tr style="border-bottom: 1px solid #374151;">
+                                <td style="padding: 12px; border: 1px solid #4b5563; font-weight: bold; background: #1f2937; text-align: center;">{{ day }}</td>
+                                <td style="padding: 12px; border: 1px solid #4b5563; text-align: center; color: {% if periods.1 != 'Free' %}#34d399{% else %}#6b7280{% endif %};">{{ periods.1 }}</td>
+                                <td style="padding: 12px; border: 1px solid #4b5563; text-align: center; color: {% if periods.2 != 'Free' %}#34d399{% else %}#6b7280{% endif %};">{{ periods.2 }}</td>
+                                <td style="padding: 12px; border: 1px solid #4b5563; text-align: center; color: {% if periods.3 != 'Free' %}#34d399{% else %}#6b7280{% endif %};">{{ periods.3 }}</td>
+                                <td style="padding: 12px; border: 1px solid #4b5563; text-align: center; color: {% if periods.4 != 'Free' %}#34d399{% else %}#6b7280{% endif %};">{{ periods.4 }}</td>
+                                <td style="padding: 12px; border: 1px solid #4b5563; text-align: center; color: {% if periods.5 != 'Free' %}#34d399{% else %}#6b7280{% endif %};">{{ periods.5 }}</td>
+                                <td style="padding: 12px; border: 1px solid #4b5563; text-align: center; color: {% if periods.6 != 'Free' %}#34d399{% else %}#6b7280{% endif %};">{{ periods.6 }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
 
-        <div class="card" id="timetableCard" style="display:none;">
-            <h3 id="timetableTitle"></h3>
-            <table>
-                <thead>
-                    <tr>
-                        <th>Day</th>
-                        <th>Period 1<br>9:00–10:00</th>
-                        <th>Period 2<br>10:00–11:00</th>
-                        <th>Period 3<br>11:00–12:00</th>
-                        <th>Period 4<br>12:00–1:00</th>
-                        <th>Period 5<br>2:00–3:00</th>
-                        <th>Period 6<br>3:00–4:00</th>
-                    </tr>
-                </thead>
-                <tbody id="timetableBody">
-                    <!-- Rows will be generated dynamically -->
-                </tbody>
-            </table>
+            <!-- Even Semester Timetable -->
+            <div class="card" style="box-shadow: 0 4px 15px rgba(0,0,0,0.2);">
+                <h3 style="border-bottom: 1px solid #374151; padding-bottom: 10px; margin-bottom: 20px; color: #f472b6; display: flex; align-items: center; gap: 10px;"><i class="fas fa-calendar-week"></i> Even Semester (Classes: CPS2, CPS4, CPS6)</h3>
+                <div style="overflow-x: auto;">
+                    <table style="width: 100%; border-collapse: collapse;">
+                        <thead>
+                            <tr style="background: #374151; color: #e5e7eb;">
+                                <th style="padding: 12px; border: 1px solid #4b5563;">Day</th>
+                                <th style="padding: 12px; border: 1px solid #4b5563;">Period 1<br><small style="color:#9ca3af; font-weight:normal;">9:00–10:00</small></th>
+                                <th style="padding: 12px; border: 1px solid #4b5563;">Period 2<br><small style="color:#9ca3af; font-weight:normal;">10:00–11:00</small></th>
+                                <th style="padding: 12px; border: 1px solid #4b5563;">Period 3<br><small style="color:#9ca3af; font-weight:normal;">11:00–12:00</small></th>
+                                <th style="padding: 12px; border: 1px solid #4b5563;">Period 4<br><small style="color:#9ca3af; font-weight:normal;">12:00–1:00</small></th>
+                                <th style="padding: 12px; border: 1px solid #4b5563;">Period 5<br><small style="color:#9ca3af; font-weight:normal;">2:00–3:00</small></th>
+                                <th style="padding: 12px; border: 1px solid #4b5563;">Period 6<br><small style="color:#9ca3af; font-weight:normal;">3:00–4:00</small></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for day, periods in even_timetable_matrix.items %}
+                            <tr style="border-bottom: 1px solid #374151;">
+                                <td style="padding: 12px; border: 1px solid #4b5563; font-weight: bold; background: #1f2937; text-align: center;">{{ day }}</td>
+                                <td style="padding: 12px; border: 1px solid #4b5563; text-align: center; color: {% if periods.1 != 'Free' %}#34d399{% else %}#6b7280{% endif %};">{{ periods.1 }}</td>
+                                <td style="padding: 12px; border: 1px solid #4b5563; text-align: center; color: {% if periods.2 != 'Free' %}#34d399{% else %}#6b7280{% endif %};">{{ periods.2 }}</td>
+                                <td style="padding: 12px; border: 1px solid #4b5563; text-align: center; color: {% if periods.3 != 'Free' %}#34d399{% else %}#6b7280{% endif %};">{{ periods.3 }}</td>
+                                <td style="padding: 12px; border: 1px solid #4b5563; text-align: center; color: {% if periods.4 != 'Free' %}#34d399{% else %}#6b7280{% endif %};">{{ periods.4 }}</td>
+                                <td style="padding: 12px; border: 1px solid #4b5563; text-align: center; color: {% if periods.5 != 'Free' %}#34d399{% else %}#6b7280{% endif %};">{{ periods.5 }}</td>
+                                <td style="padding: 12px; border: 1px solid #4b5563; text-align: center; color: {% if periods.6 != 'Free' %}#34d399{% else %}#6b7280{% endif %};">{{ periods.6 }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -305,22 +383,17 @@
                 {% csrf_token %}
                 <div style="margin-bottom: 10px;">
                     <label>Class:</label>
-                    <select name="student_class" required style="padding: 5px;">
+                    <select name="student_class" id="attendanceClassSelector" onchange="updateAttendanceSubjects()" required style="padding: 5px;">
                         <option value="">Select Class</option>
-                        <option value="CPS1">CPS1</option>
-                        <option value="CPS2">CPS2</option>
-                        <option value="CPS3">CPS3</option>
-                        <option value="CPS4">CPS4</option>
-                        <option value="CPS5">CPS5</option>
-                        <option value="CPS6">CPS6</option>
+                        {% for t_class in teacher_classes %}
+                        <option value="{{ t_class }}">{{ t_class }}</option>
+                        {% endfor %}
                     </select>
                 </div>
                 <div style="margin-bottom: 10px;">
                     <label>Subject:</label>
-                    <select name="subject" required style="padding: 5px;">
-                        {% for sub in teacher_subjects %}
-                            <option value="{{ sub }}">{{ sub }}</option>
-                        {% endfor %}
+                    <select name="subject" id="attendanceSubjectSelector" required style="padding: 5px;">
+                        <option value="">Select a class first</option>
                     </select>
                 </div>
                 <div style="margin-bottom: 10px;">
@@ -345,33 +418,28 @@
             </select>
         </div>
 
-        <div class="card">
-            <h3>My Uploaded Attendance Documents</h3>
+        <div>
             {% if attendance_docs %}
-            <table>
-                <thead>
-                    <tr>
-                        <th>Date</th>
-                        <th>Class</th>
-                        <th>Subject</th>
-                        <th>Uploaded On</th>
-                        <th>Action</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for doc in attendance_docs %}
-                    <tr>
-                        <td>{{ doc.date }}</td>
-                        <td>{{ doc.student_class }}</td>
-                        <td>{{ doc.subject }}</td>
-                        <td>{{ doc.uploaded_at|date:"M d, Y H:i" }}</td>
-                        <td><a href="{{ doc.document.url }}" target="_blank" style="color: blue; text-decoration: underline;">View / Download</a></td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+                {% for sub in teacher_subjects %}
+                <div class="card subject-attendance-card" data-subject="{{ sub }}">
+                    <h3 style="border-bottom: 1px solid #374151; padding-bottom: 10px; margin-bottom: 20px;">{{ sub }} - Attendance Records</h3>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 20px;">
+                        {% for doc in attendance_docs %}
+                            {% if doc.subject == sub %}
+                            <div style="background: #374151; padding: 20px; border-radius: 10px; border: 1px solid #4b5563; aspect-ratio: 1/1; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; box-shadow: 0 4px 10px rgba(0,0,0,0.2); position: relative;">
+                                <a href="{% url 'delete_attendance_doc' doc.id %}" onclick="return confirm('Delete this attendance document?');" style="position: absolute; top: 10px; right: 10px; color: #ef4444; font-size: 1.1em;" title="Delete Document"><i class="fas fa-trash"></i></a>
+                                <h4 style="margin: 0 0 10px 0; color: #818cf8; font-size: 1.2rem;"><i class="fas fa-file-pdf"></i><br>{{ doc.date }}</h4>
+                                <p style="margin: 5px 0; font-size: 0.9em; color: #e5e7eb;"><strong>Class:</strong> {{ doc.student_class }}</p>
+                                <p style="margin: 5px 0; font-size: 0.9em; color: #e5e7eb;"><strong>Uploaded:</strong><br>{{ doc.uploaded_at|date:"M d, Y" }}</p>
+                                <a href="{{ doc.document.url }}" target="_blank" class="download-btn" style="display: inline-block; margin-top: auto; text-decoration: none; font-size: 0.85em;"><i class="fas fa-eye"></i> View PDF</a>
+                            </div>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endfor %}
             {% else %}
-            <p>No documents uploaded yet.</p>
+                <div class="card"><p class="text-gray-400">No attendance documents uploaded yet.</p></div>
             {% endif %}
         </div>
     </div>
@@ -386,22 +454,17 @@
                 {% csrf_token %}
                 <div style="margin-bottom: 10px;">
                     <label>Class:</label>
-                    <select name="student_class" required style="padding: 5px; width: 100%;">
+                    <select name="student_class" id="assignmentClassSelector" onchange="updateAssignmentSubjects()" required style="padding: 5px; width: 100%;">
                         <option value="">Select Class</option>
-                        <option value="CPS1">CPS1</option>
-                        <option value="CPS2">CPS2</option>
-                        <option value="CPS3">CPS3</option>
-                        <option value="CPS4">CPS4</option>
-                        <option value="CPS5">CPS5</option>
-                        <option value="CPS6">CPS6</option>
+                        {% for t_class in teacher_classes %}
+                        <option value="{{ t_class }}">{{ t_class }}</option>
+                        {% endfor %}
                     </select>
                 </div>
                 <div style="margin-bottom: 15px;">
                     <label>Subject:</label><br>
-                    <select name="subject" required style="width: 100%; padding: 8px; margin-top: 5px; box-sizing: border-box;">
-                        {% for sub in teacher_subjects %}
-                            <option value="{{ sub }}">{{ sub }}</option>
-                        {% endfor %}
+                    <select name="subject" id="assignmentSubjectSelector" required style="width: 100%; padding: 8px; margin-top: 5px; box-sizing: border-box;">
+                        <option value="">Select a class first</option>
                     </select>
                 </div>
                 <div style="margin-bottom: 10px;">
@@ -430,65 +493,44 @@
             </select>
         </div>
 
-        <div class="card">
-            <h3>My Assignments Overview</h3>
-            {% if assignments %}
-            <table>
-                <thead>
-                    <tr>
-                        <th>Class</th>
-                        <th>Subject</th>
-                        <th>Title</th>
-                        <th>Due Date</th>
-                        <th>Question File</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for assign in assignments %}
-                    <tr>
-                        <td>{{ assign.student_class }}</td>
-                        <td>{{ assign.subject }}</td>
-                        <td>{{ assign.title }}</td>
-                        <td>{{ assign.due_date }}</td>
-                        <td><a href="{{ assign.question_doc.url }}" target="_blank" style="color: blue; text-decoration: underline;">View File</a></td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-            {% else %}
-            <p>You haven't uploaded any assignments yet.</p>
-            {% endif %}
-        </div>
+        <div>
+            {% if assignments or submissions %}
+                {% for sub in teacher_subjects %}
+                <div class="card subject-assignment-card" data-subject="{{ sub }}">
+                    <h3 style="border-bottom: 1px solid #374151; padding-bottom: 10px; margin-bottom: 20px;">{{ sub }} - Assignments & Submissions</h3>
+                    
+                    <h4 style="color: #9ca3af; margin-bottom: 15px;">My Assignments</h4>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 20px; margin-bottom: 25px;">
+                        {% for assign in assignments %}
+                            {% if assign.subject == sub %}
+                            <div style="background: #374151; padding: 20px; border-radius: 10px; border: 1px solid #4b5563; aspect-ratio: 1/1; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; box-shadow: 0 4px 10px rgba(0,0,0,0.2); position: relative;">
+                                <a href="{% url 'delete_assignment' assign.id %}" onclick="return confirm('Delete this assignment?');" style="position: absolute; top: 10px; right: 10px; color: #ef4444; font-size: 1.1em;" title="Delete Assignment"><i class="fas fa-trash"></i></a>
+                                <h4 style="margin: 0 0 10px 0; color: #818cf8; font-size: 1.1em;"><i class="fas fa-tasks"></i><br>{{ assign.title }}</h4>
+                                <p style="margin: 5px 0; font-size: 0.9em; color: #e5e7eb;"><strong>Class:</strong> {{ assign.student_class }}</p>
+                                <p style="margin: 5px 0; font-size: 0.9em; color: #ef4444;"><strong>Due:</strong><br>{{ assign.due_date }}</p>
+                                <a href="{{ assign.question_doc.url }}" target="_blank" class="download-btn" style="display: inline-block; margin-top: auto; text-decoration: none; font-size: 0.85em;"><i class="fas fa-file-pdf"></i> Question File</a>
+                            </div>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
 
-        <div class="card" style="margin-top: 20px;">
-            <h3>Student Submissions</h3>
-            {% if submissions %}
-            <table>
-                <thead>
-                    <tr>
-                        <th>Class</th>
-                        <th>Subject</th>
-                        <th>Student Name</th>
-                        <th>Assignment Title</th>
-                        <th>Submitted On</th>
-                        <th>Submission File</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for sub in submissions %}
-                    <tr>
-                        <td>{{ sub.student.student_class }}</td>
-                        <td>{{ sub.assignment.subject }}</td>
-                        <td>{{ sub.student.first_name }} {{ sub.student.last_name }} ({{ sub.student.reg_no }})</td>
-                        <td>{{ sub.assignment.title }}</td>
-                        <td>{{ sub.submitted_at|date:"M d, Y H:i" }}</td>
-                        <td><a href="{{ sub.submission_doc.url }}" target="_blank" style="color: blue; text-decoration: underline;">View Submission</a></td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+                    <h4 style="color: #9ca3af; margin-bottom: 15px;">Student Submissions</h4>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 20px;">
+                        {% for submission in submissions %}
+                            {% if submission.assignment.subject == sub %}
+                            <div style="background: #1f2937; padding: 20px; border-radius: 10px; border: 1px dashed #4b5563; aspect-ratio: 1/1; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;">
+                                <h5 style="margin: 0 0 10px 0; color: #10b981; font-size: 1.1em;"><i class="fas fa-user-graduate"></i><br>{{ submission.student.first_name }} {{ submission.student.last_name }}</h5>
+                                <p style="margin: 3px 0; font-size: 0.85em; color: #9ca3af;"><strong>Class:</strong> {{ submission.student.student_class }}<br><strong>ID:</strong> {{ submission.student.reg_no }}</p>
+                                <p style="margin: 3px 0; font-size: 0.85em; color: #9ca3af;"><strong>For:</strong> {{ submission.assignment.title }}</p>
+                                <a href="{{ submission.submission_doc.url }}" target="_blank" class="download-btn" style="background-color: #3b82f6; display: inline-block; margin-top: auto; text-decoration: none; font-size: 0.85em;"><i class="fas fa-eye"></i> View</a>
+                            </div>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endfor %}
             {% else %}
-            <p>No student submissions received yet.</p>
+                <div class="card"><p class="text-gray-400">No assignments or submissions yet.</p></div>
             {% endif %}
         </div>
     </div>
@@ -518,10 +560,10 @@
             {% if leave_requests %}
             <table>
                 <thead>
-                    <tr>
                         <th>Date of Leave</th>
                         <th>Submitted On</th>
                         <th>Status</th>
+                        <th>Action</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -537,6 +579,9 @@
                             {% else %}
                                 <span style="color: red; font-weight: bold;">{{ req.status }}</span>
                             {% endif %}
+                        </td>
+                        <td style="text-align: center;">
+                            <a href="{% url 'delete_leave_request' req.id %}" onclick="return confirm('Delete this leave request?');" style="color: #ef4444; font-size: 1.1em;" title="Delete Leave Request"><i class="fas fa-trash"></i></a>
                         </td>
                     </tr>
                     {% endfor %}
@@ -555,9 +600,9 @@
             {% if notifications %}
                 {% for note in notifications %}
                 <div class="notification">
-                    <strong>HOD ({{ note.sender.first_name }} {{ note.sender.last_name }}):</strong><br>
-                    {{ note.message }}
-                    <br><small style="color: gray;">{{ note.created_at|date:"M d, Y h:i A" }}</small>
+                    <strong style="color: #818cf8;">HOD ({{ note.sender.first_name }} {{ note.sender.last_name }}):</strong><br>
+                    <p style="margin: 10px 0; color: #d1d5db;">{{ note.message }}</p>
+                    <small style="color: gray;">{{ note.created_at|date:"M d, Y h:i A" }}</small>
                 </div>
                 {% endfor %}
             {% else %}
@@ -572,96 +617,48 @@
 
 // Simulate student submissions
 let studentSubmissions = [];
-    
-let timetableData = {}; 
 
-// Initialize timetableData from Django context
-// Initialize timetableData from Django context
-// Create an object mapped by day, mapped by class, mapped by period : subject strings
-const subsData = {};
-{% for sub in subs_today %}
-    var sub_num = String({{ sub.id }});
-    var sub_key_{{ sub.id }} = `{{ sub.original_timetable.class_name }}__{{ sub.original_timetable.day }}__{{ sub.period_number }}`;
-    subsData[sub_key_{{ sub.id }}] = "{{ sub.substitute_teacher.username }} (Sub)";
-{% endfor %}
-
-const getPeriodStr = (key, originalStr) => {
-    return subsData[key] ? `[SUBSTITUTION] ${subsData[key]} replaces ${originalStr}` : originalStr;
-};
-
-{% for entry in timetable %}
-    if (!timetableData["{{ entry.class_name }}"]) {
-        timetableData["{{ entry.class_name }}"] = {};
+function setActiveLink(element) {
+    if (element) {
+        document.querySelectorAll('.sidebar a').forEach(a => a.classList.remove('active'));
+        element.classList.add('active');
     }
-
-    timetableData["{{ entry.class_name }}"]["{{ entry.day }}"] = {
-        1: getPeriodStr(`{{ entry.class_name }}__{{ entry.day }}__1`, "{{ entry.period1|escapejs }}"),
-        2: getPeriodStr(`{{ entry.class_name }}__{{ entry.day }}__2`, "{{ entry.period2|escapejs }}"),
-        3: getPeriodStr(`{{ entry.class_name }}__{{ entry.day }}__3`, "{{ entry.period3|escapejs }}"),
-        4: getPeriodStr(`{{ entry.class_name }}__{{ entry.day }}__4`, "{{ entry.period4|escapejs }}"),
-        5: getPeriodStr(`{{ entry.class_name }}__{{ entry.day }}__5`, "{{ entry.period5|escapejs }}"),
-        6: getPeriodStr(`{{ entry.class_name }}__{{ entry.day }}__6`, "{{ entry.period6|escapejs }}")
-    };
-{% endfor %}
-
-function showClassTimetable(className) {
-    if (!className) {
-        document.getElementById("timetableCard").style.display = "none";
-        return;
-    }
-    
-    document.getElementById("timetableCard").style.display = "block";
-    document.getElementById("timetableTitle").textContent = "Timetable for " + className;
-
-    const tbody = document.getElementById("timetableBody");
-    tbody.innerHTML = "";
-
-    const days = ["Monday","Tuesday","Wednesday","Thursday","Friday"];
-    days.forEach(day => {
-        const tr = document.createElement("tr");
-        const tdDay = document.createElement("td");
-        tdDay.innerHTML = "<b>" + day + "</b>";
-        tr.appendChild(tdDay);
-
-        for (let p = 1; p <= 6; p++) {
-            const tdPeriod = document.createElement("td");
-            const subject = (timetableData[className] && timetableData[className][day] && timetableData[className][day][p]) || "-";
-            tdPeriod.textContent = subject;
-            tr.appendChild(tdPeriod);
-        }
-
-        tbody.appendChild(tr);
-    });
 }
 
-function showTimetable() {
+function showTimetable(el) {
     hideAllSections();
     document.getElementById("timetableSection").style.display = "block";
+    setActiveLink(el);
 }
 
-function showDashboard() {
+function showDashboard(el) {
     hideAllSections();
     document.getElementById("dashboardSection").style.display = "block";
+    setActiveLink(el);
 }
 
-function showAttendance() {
+function showAttendance(el) {
     hideAllSections();
     document.getElementById("attendanceSection").style.display = "block";
+    setActiveLink(el);
 }
 
-function showAssignments() {
+function showAssignments(el) {
     hideAllSections();
     document.getElementById("assignmentsSection").style.display = "block";
+    setActiveLink(el);
 }
 
-function showLeaveRequests() {
+function showLeaveRequests(el) {
     hideAllSections();
     document.getElementById("leaveSection").style.display = "block";
+    setActiveLink(el);
 }
 
-function showNotifications() {
+function showNotifications(el) {
     hideAllSections();
     document.getElementById("notificationsSection").style.display = "block";
+    setActiveLink(el);
 }
 
 function hideAllSections() {
@@ -672,6 +669,28 @@ function hideAllSections() {
     document.getElementById("leaveSection").style.display = "none";
     document.getElementById("notificationsSection").style.display = "none";
 }
+
+document.addEventListener("DOMContentLoaded", function() {
+    const urlParams = new URLSearchParams(window.location.search);
+    const section = urlParams.get('section');
+    
+    // Default to dashboard if no section or invalid section
+    let activeLink = document.querySelector('.sidebar a[onclick="showDashboard(this)"]');
+    
+    if (section === 'timetable') {
+        showTimetable(document.querySelector('.sidebar a[onclick="showTimetable(this)"]'));
+    } else if (section === 'attendance') {
+        showAttendance(document.querySelector('.sidebar a[onclick="showAttendance(this)"]'));
+    } else if (section === 'assignments') {
+        showAssignments(document.querySelector('.sidebar a[onclick="showAssignments(this)"]'));
+    } else if (section === 'leave') {
+        showLeaveRequests(document.querySelector('.sidebar a[onclick="showLeaveRequests(this)"]'));
+    } else if (section === 'notifications') {
+        showNotifications(document.querySelector('.sidebar a[onclick="showNotifications(this)"]'));
+    } else {
+        showDashboard(activeLink);
+    }
+});
 
 // Notifications rendered by Django template
 
@@ -694,34 +713,88 @@ function filterTablesBySubject(subject) {
         }
     });
 
-    // Filter Attendance Docs
-    const attendanceRows = document.querySelectorAll('#attendanceSection tbody tr');
-    attendanceRows.forEach(row => {
-        if (!row.cells || row.cells.length < 3) return;
-        const rowSubject = row.cells[2].textContent.trim();
-        if (subject === "ALL" || rowSubject === subject) row.style.display = '';
-        else row.style.display = 'none';
+    // Filter Attendance Cards
+    const attendanceCards = document.querySelectorAll('.subject-attendance-card');
+    attendanceCards.forEach(card => {
+        if (subject === "ALL") {
+            card.style.display = 'block';
+        } else {
+            card.style.display = card.getAttribute('data-subject') === subject ? 'block' : 'none';
+        }
     });
 
-    // Filter Assignments Overview
-    const assignmentRows = document.querySelectorAll('#assignmentsSection > .card:nth-of-type(2) tbody tr');
-    assignmentRows.forEach(row => {
-        if (!row.cells || row.cells.length < 2) return;
-        const rowSubject = row.cells[1].textContent.trim();
-        if (subject === "ALL" || rowSubject === subject) row.style.display = '';
-        else row.style.display = 'none';
-    });
-
-    // Filter Student Submissions
-    const submissionRows = document.querySelectorAll('#assignmentsSection > .card:nth-of-type(3) tbody tr');
-    submissionRows.forEach(row => {
-        if (!row.cells || row.cells.length < 2) return;
-        const rowSubject = row.cells[1].textContent.trim();
-        if (subject === "ALL" || rowSubject === subject) row.style.display = '';
-        else row.style.display = 'none';
+    // Filter Assignment Cards
+    const assignmentCards = document.querySelectorAll('.subject-assignment-card');
+    assignmentCards.forEach(card => {
+        if (subject === "ALL") {
+            card.style.display = 'block';
+        } else {
+            card.style.display = card.getAttribute('data-subject') === subject ? 'block' : 'none';
+        }
     });
 }
+
+// Dynamic dropdown configuration
+const teacherClassSubjectsMap = JSON.parse('{{ teacher_class_subjects_map_json|escapejs }}');
+
+function updateAttendanceSubjects() {
+    const classSel = document.getElementById("attendanceClassSelector").value;
+    const subjSel = document.getElementById("attendanceSubjectSelector");
+    subjSel.innerHTML = "";
+    
+    if (classSel && teacherClassSubjectsMap[classSel]) {
+        teacherClassSubjectsMap[classSel].forEach(sub => {
+            subjSel.innerHTML += `<option value="${sub}">${sub}</option>`;
+        });
+    } else {
+        subjSel.innerHTML = `<option value="">Select a class first</option>`;
+    }
+}
+
+function updateAssignmentSubjects() {
+    const classSel = document.getElementById("assignmentClassSelector").value;
+    const subjSel = document.getElementById("assignmentSubjectSelector");
+    subjSel.innerHTML = "";
+    
+    if (classSel && teacherClassSubjectsMap[classSel]) {
+        teacherClassSubjectsMap[classSel].forEach(sub => {
+            subjSel.innerHTML += `<option value="${sub}">${sub}</option>`;
+        });
+    } else {
+        subjSel.innerHTML = `<option value="">Select a class first</option>`;
+    }
+}
+
 </script>
+
+<!-- Edit Profile Modal -->
+<div id="editProfileModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 1000; align-items: center; justify-content: center; backdrop-filter: blur(4px);">
+    <div class="card" style="width: 100%; max-width: 500px; margin: 20px; position: relative;">
+        <button onclick="document.getElementById('editProfileModal').style.display='none'" style="position: absolute; top: 15px; right: 20px; background: transparent; border: none; color: #9ca3af; font-size: 1.5rem; cursor: pointer;">&times;</button>
+        <h3 style="margin-top:0; border-bottom: 1px solid #374151; padding-bottom: 15px; margin-bottom: 20px; color: #e5e7eb;">Edit Profile Details</h3>
+        <form method="POST" action="{% url 'profile' %}">
+            {% csrf_token %}
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 15px;">
+                <div>
+                    <label style="display: block; color: #9ca3af; margin-bottom: 8px; font-size: 0.9rem; font-weight: 500;">First Name</label>
+                    <input type="text" name="first_name" value="{{ user.first_name }}" style="width: 100%; padding: 10px; background: #374151; border: 1px solid #4b5563; color: white; border-radius: 8px; box-sizing: border-box;">
+                </div>
+                <div>
+                    <label style="display: block; color: #9ca3af; margin-bottom: 8px; font-size: 0.9rem; font-weight: 500;">Last Name</label>
+                    <input type="text" name="last_name" value="{{ user.last_name }}" style="width: 100%; padding: 10px; background: #374151; border: 1px solid #4b5563; color: white; border-radius: 8px; box-sizing: border-box;">
+                </div>
+            </div>
+            <div style="margin-bottom: 20px;">
+                <label style="display: block; color: #9ca3af; margin-bottom: 8px; font-size: 0.9rem; font-weight: 500;">Email Address</label>
+                <input type="email" name="email" value="{{ user.email }}" style="width: 100%; padding: 10px; background: #374151; border: 1px solid #4b5563; color: white; border-radius: 8px; box-sizing: border-box;">
+            </div>
+            <div style="text-align: right;">
+                <button type="button" onclick="document.getElementById('editProfileModal').style.display='none'" class="update-btn" style="width: auto; padding: 10px 20px; background: #4b5563; margin-right: 10px; display: inline-block;">Cancel</button>
+                <button type="submit" class="update-btn" style="width: auto; padding: 10px 25px; display: inline-block; background: #4f46e5;">Save Changes</button>
+            </div>
+        </form>
+    </div>
+</div>
 
 </body>
 </html>
