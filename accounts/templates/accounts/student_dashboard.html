@@ -213,14 +213,25 @@
 
     <a href="#" onclick="showDashboard(this)" class="active"><i class="fas fa-columns"></i> Dashboard Overview</a>
     <a href="#" onclick="showTimetable(this)"><i class="fas fa-calendar-alt"></i> Timetable</a>
-    <a href="#" onclick="showAttendance(this)"><i class="fas fa-clipboard-check"></i> Attendance</a>
-    <a href="#" onclick="showAssignments(this)"><i class="fas fa-file-alt"></i> Assignments</a>
+    <a href="#" onclick="showAttendance(this)">
+        <i class="fas fa-clipboard-check"></i> Attendance
+        {% if has_new_attendance %}
+            <span id="attendance-badge" style="background: #ef4444; width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-left: auto;"></span>
+        {% endif %}
+    </a>
+    <a href="#" onclick="showAssignments(this)">
+        <i class="fas fa-file-alt"></i> Assignments
+        {% if has_new_assignments %}
+            <span id="assignments-badge" style="background: #ef4444; width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-left: auto;"></span>
+        {% endif %}
+    </a>
     <a href="#" onclick="showNotifications(this)">
         <i class="fas fa-bell"></i> Notifications
         {% if unread_notifications_count > 0 %}
-        <span id="nav-notification-badge" style="background: red; width: 8px; height: 8px; border-radius: 50%; display: inline-block;"></span>
+            <span id="nav-notification-badge" style="background: #ef4444; color: white; padding: 2px 6px; border-radius: 10px; font-size: 0.75rem; font-weight: bold; margin-left: 5px;">{{ unread_notifications_count }}</span>
         {% endif %}
     </a>
+    <a href="#" onclick="showProfile(this)"><i class="fas fa-user-circle"></i> Profile</a>
     <a href="{% url 'logout' %}"><i class="fas fa-sign-out-alt"></i> Logout</a>
 </div>
 
@@ -228,7 +239,7 @@
 
     {% if messages %}
         {% for message in messages %}
-            <div class="notification" style="background-color: #065f46; color: #a7f3d0; border-left-color: #10b981; border: 1px solid #047857; font-weight: 500;">
+            <div class="django-message notification" style="background-color: #065f46; color: #a7f3d0; border-left-color: #10b981; border: 1px solid #047857; font-weight: 500;">
                 <i class="fas fa-check-circle" style="margin-right: 8px;"></i> {{ message }}
             </div>
         {% endfor %}
@@ -505,12 +516,22 @@ function showAttendance(el) {
     hideAllSections();
     document.getElementById("attendanceSection").style.display = "block";
     setActiveLink(el);
+    let badge = document.getElementById("attendance-badge");
+    if (badge) {
+        badge.style.display = "none";
+        localStorage.setItem("attendanceSeen", new Date().toDateString());
+    }
 }
 
 function showAssignments(el) {
     hideAllSections();
     document.getElementById("assignmentsSection").style.display = "block";
     setActiveLink(el);
+    let badge = document.getElementById("assignments-badge");
+    if (badge) {
+        badge.style.display = "none";
+        localStorage.setItem("assignmentsSeen", new Date().toDateString());
+    }
 }
 
 function showNotifications(el) {
@@ -535,6 +556,18 @@ function hideAllSections() {
 }
 
 document.addEventListener("DOMContentLoaded", function() {
+    const todayStr = new Date().toDateString();
+    
+    // Hide badges on load if they were already seen today
+    if (localStorage.getItem("attendanceSeen") === todayStr) {
+        let attBadge = document.getElementById("attendance-badge");
+        if (attBadge) attBadge.style.display = "none";
+    }
+    if (localStorage.getItem("assignmentsSeen") === todayStr) {
+        let assnBadge = document.getElementById("assignments-badge");
+        if (assnBadge) assnBadge.style.display = "none";
+    }
+
     const urlParams = new URLSearchParams(window.location.search);
     const section = urlParams.get('section');
     
@@ -560,7 +593,7 @@ document.addEventListener("DOMContentLoaded", function() {
     <div class="card" style="width: 100%; max-width: 500px; margin: 20px; position: relative;">
         <button onclick="document.getElementById('editProfileModal').style.display='none'" style="position: absolute; top: 15px; right: 20px; background: transparent; border: none; color: #9ca3af; font-size: 1.5rem; cursor: pointer;">&times;</button>
         <h3 style="margin-top:0; border-bottom: 1px solid #374151; padding-bottom: 15px; margin-bottom: 20px; color: #e5e7eb;">Edit Profile Details</h3>
-        <form method="POST" action="{% url 'profile' %}">
+        <form method="POST" action="{% url 'update_profile' %}">
             {% csrf_token %}
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 15px;">
                 <div>

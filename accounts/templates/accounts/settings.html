@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings</title>
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        body { 
+            margin: 0; 
+            font-family: 'Inter', sans-serif; 
+            background: #111827; 
+            color: #f9fafb; 
+        }
+        .container { 
+            max-width: 800px; 
+            margin: 40px auto; 
+            padding: 0 20px; 
+        }
+        .back-link { 
+            color: #9ca3af; 
+            text-decoration: none; 
+            font-size: 15px; 
+            margin-bottom: 25px; 
+            display: inline-flex; 
+            align-items: center; 
+            gap: 8px; 
+            font-weight: 500;
+        }
+        .back-link:hover { color: #818cf8; }
+        
+        .page-title { font-size: 2rem; font-weight: 700; margin-bottom: 30px; color: #f9fafb; border-bottom: 1px solid #374151; padding-bottom: 15px; }
+
+        .settings-section {
+            background: #1f2937;
+            padding: 25px;
+            border-radius: 16px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            border: 1px solid #374151;
+            margin-bottom: 25px;
+        }
+
+        .settings-section h3 {
+            margin-top: 0;
+            color: #818cf8;
+            border-bottom: 1px solid #374151;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .setting-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px dashed #374151;
+        }
+        .setting-item:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .setting-info h4 {
+            margin: 0 0 5px 0;
+            color: #f9fafb;
+            font-size: 1rem;
+        }
+        .setting-info p {
+            margin: 0;
+            color: #9ca3af;
+            font-size: 0.85rem;
+        }
+
+        /* Form elements */
+        select, input[type="password"] {
+            background: #374151;
+            color: #f9fafb;
+            border: 1px solid #4b5563;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-family: inherit;
+        }
+
+        .toggle-btn {
+            background: #4b5563;
+            width: 50px;
+            height: 26px;
+            border-radius: 13px;
+            position: relative;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        .toggle-btn.active {
+            background: #10b981;
+        }
+        .toggle-circle {
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            transition: left 0.3s;
+        }
+        .toggle-btn.active .toggle-circle {
+            left: 27px;
+        }
+
+        .action-btn {
+            background: #4f46e5;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: background 0.2s;
+        }
+        .action-btn:hover { background: #6366f1; }
+        .danger-btn { background: #ef4444; }
+        .danger-btn:hover { background: #f87171; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="javascript:history.back()" class="back-link"><i class="fas fa-arrow-left"></i> Back to Dashboard</a>
+        
+        <h1 class="page-title"><i class="fas fa-cog"></i> Settings</h1>
+
+        <!-- Appearance -->
+        <div class="settings-section">
+            <h3><i class="fas fa-paint-brush"></i> Appearance</h3>
+            <div class="setting-item">
+                <div class="setting-info">
+                    <h4>Theme</h4>
+                    <p>Select light or dark mode.</p>
+                </div>
+                <select>
+                    <option value="dark" selected>Dark Mode (Default)</option>
+                    <option value="light">Light Mode</option>
+                    <option value="system">System Default</option>
+                </select>
+            </div>
+            <div class="setting-item">
+                <div class="setting-info">
+                    <h4>Font Size</h4>
+                    <p>Adjust the interface text size.</p>
+                </div>
+                <select>
+                    <option value="small">Small</option>
+                    <option value="medium" selected>Medium</option>
+                    <option value="large">Large</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Language -->
+        <div class="settings-section">
+            <h3><i class="fas fa-language"></i> Language</h3>
+            <div class="setting-item">
+                <div class="setting-info">
+                    <h4>System Language</h4>
+                    <p>Select your preferred language.</p>
+                </div>
+                <select>
+                    <option value="en" selected>English</option>
+                    <option value="es">Spanish</option>
+                    <option value="fr">French</option>
+                    <option value="hi">Hindi</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Notifications -->
+        <div class="settings-section">
+            <h3><i class="fas fa-bell"></i> Notifications</h3>
+            <div class="setting-item">
+                <div class="setting-info">
+                    <h4>Email Alerts</h4>
+                    <p>Receive notifications via email.</p>
+                </div>
+                <div class="toggle-btn active" onclick="this.classList.toggle('active')"><div class="toggle-circle"></div></div>
+            </div>
+            <div class="setting-item">
+                <div class="setting-info">
+                    <h4>In-App Notifications</h4>
+                    <p>Alerts inside the platform.</p>
+                </div>
+                <div class="toggle-btn active" onclick="this.classList.toggle('active')"><div class="toggle-circle"></div></div>
+            </div>
+        </div>
+
+        <!-- Account -->
+        <div class="settings-section">
+            <h3><i class="fas fa-user-shield"></i> Account</h3>
+            <div class="setting-item">
+                <div class="setting-info">
+                    <h4>Change Password</h4>
+                    <p>Update your account password.</p>
+                </div>
+                <button class="action-btn">Update Password</button>
+            </div>
+            <div class="setting-item">
+                <div class="setting-info">
+                    <h4>Account Data</h4>
+                    <p>Download your personal information.</p>
+                </div>
+                <button class="action-btn">Export Data</button>
+            </div>
+        </div>
+
+        <!-- Help & Support -->
+        <div class="settings-section">
+            <h3><i class="fas fa-life-ring"></i> Help & Support</h3>
+            <div class="setting-item">
+                <div class="setting-info">
+                    <h4>Help Center</h4>
+                    <p>Get help with using EduSync.</p>
+                </div>
+                <button class="action-btn">Visit FAQ</button>
+            </div>
+            <div class="setting-item">
+                <div class="setting-info">
+                    <h4>Contact Support</h4>
+                    <p>Reach out to technical support for assistance.</p>
+                </div>
+                <button class="action-btn">Contact Us</button>
+            </div>
+        </div>
+
+    </div>
+</body>
+</html>

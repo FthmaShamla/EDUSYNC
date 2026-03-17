@@ -48,6 +48,8 @@ class CustomUser(AbstractUser):
     student_class = models.CharField(max_length=10, choices=CLASS_CHOICES, null=True, blank=True)
     teacher_subject = models.CharField(max_length=255, null=True, blank=True)
     department = models.CharField(max_length=50, choices=DEPARTMENT_CHOICES, null=True, blank=True)
+    profile_photo = models.ImageField(upload_to='profile_photos/', null=True, blank=True)
+    phone_number = models.CharField(max_length=15, null=True, blank=True)
 
     def __str__(self):
         return self.username
@@ -208,3 +210,20 @@ class HODUser(CustomUser):
         proxy = True
         verbose_name = "HOD"
         verbose_name_plural = "HODs"
+
+# Marks Document Model
+class MarksDocument(models.Model):
+    DOC_TYPE_CHOICES = [
+        ('Series Test', 'Series Test'),
+        ('Assignment', 'Assignment')
+    ]
+    teacher = models.ForeignKey(CustomUser, on_delete=models.CASCADE, related_name='marks_docs')
+    student_class = models.CharField(max_length=10, choices=CLASS_CHOICES)
+    subject = models.CharField(max_length=100)
+    doc_type = models.CharField(max_length=20, choices=DOC_TYPE_CHOICES)
+    title = models.CharField(max_length=200, help_text="e.g., First Series Test Marks")
+    document = models.FileField(upload_to='marks_docs/')
+    uploaded_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.title} - {self.student_class} ({self.doc_type})"

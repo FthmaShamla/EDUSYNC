@@ -20,6 +20,7 @@ urlpatterns = [
     path('upload_attendance_doc/', views.upload_attendance_doc, name='upload_attendance_doc'),
     path('upload_hod_attendance/', views.upload_hod_attendance, name='upload_hod_attendance'),
     path('upload_assignment/', views.upload_assignment, name='upload_assignment'),
+    path('upload_marks/', views.upload_marks, name='upload_marks'),
     path('submit_assignment/', views.submit_assignment, name='submit_assignment'),
     path('request_leave/', views.request_leave, name='request_leave'),
     path('auto_schedule_substitute/', views.auto_schedule_substitute, name='auto_schedule_substitute'),
@@ -27,10 +28,12 @@ urlpatterns = [
     path('generate_even_timetable/', views.generate_even_timetable, name='generate_even_timetable'),
     path('clear_odd_timetable/', views.clear_odd_timetable, name='clear_odd_timetable'),
     path('clear_even_timetable/', views.clear_even_timetable, name='clear_even_timetable'),
-    path('profile/', views.profile_view, name='profile'),
+    path('update_profile/', views.update_profile, name='update_profile'),
     path('delete_notification/<int:notif_id>/', views.delete_notification, name='delete_notification'),
     path('delete_leave_request/<int:leave_id>/', views.delete_leave_request, name='delete_leave_request'),
     path('delete_assignment/<int:assignment_id>/', views.delete_assignment, name='delete_assignment'),
     path('delete_attendance_doc/<int:doc_id>/', views.delete_attendance_doc, name='delete_attendance_doc'),
     path('delete_multiple_notifications/', views.delete_multiple_notifications, name='delete_multiple_notifications'),
+    path('delete_marks/<int:doc_id>/', views.delete_marks, name='delete_marks'),
 ]
+

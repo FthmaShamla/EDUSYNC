@@ -205,13 +205,28 @@ def student_dashboard(request):
         submitted_assignment_ids = submissions.values_list('assignment_id', flat=True) if submissions else []
         
         # Fetch substitutions for the student's class timeframe
-        from .models import SubstituteTimetable, HODAttendanceDoc
+        # Fetch substitutions for the student's class timeframe
+        from .models import SubstituteTimetable, HODAttendanceDoc, MarksDocument
         from datetime import date
+        from django.utils import timezone
+        import datetime
+        
         subs_today = SubstituteTimetable.objects.filter(date=date.today(), original_timetable__class_name=request.user.student_class)
         hod_attendance_docs = HODAttendanceDoc.objects.filter(student_class=request.user.student_class).order_by('-uploaded_at')
+        marks_docs = MarksDocument.objects.filter(student_class=request.user.student_class).order_by('-uploaded_at')
+        
+        # Check for "New" content (uploaded within the last 48 hours)
+        two_days_ago = timezone.now() - datetime.timedelta(days=2)
+        has_new_assignments = assignments.filter(created_at__gte=two_days_ago).exists()
+        has_new_attendance = attendance_docs.filter(uploaded_at__gte=two_days_ago).exists() or hod_attendance_docs.filter(uploaded_at__gte=two_days_ago).exists()
+        has_new_marks = marks_docs.filter(uploaded_at__gte=two_days_ago).exists()
+        
     else:
         subs_today = []
         hod_attendance_docs = []
+        has_new_assignments = False
+        has_new_attendance = False
+        has_new_marks = False
         
     return render(request, "accounts/student_dashboard.html", {
         "user": request.user, 
@@ -224,7 +239,11 @@ def student_dashboard(request):
         "assignments": assignments,
         "submitted_assignment_ids": submitted_assignment_ids,
         "notifications": notifications,
-        "unread_notifications_count": unread_notifications_count
+        "marks_docs": marks_docs if 'marks_docs' in locals() else [],
+        "unread_notifications_count": unread_notifications_count,
+        "has_new_assignments": has_new_assignments,
+        "has_new_attendance": has_new_attendance,
+        "has_new_marks": has_new_marks
     })
 
 
@@ -244,10 +263,13 @@ def teacher_dashboard(request):
     submissions = AssignmentSubmission.objects.filter(assignment__teacher=request.user).order_by('-submitted_at')
     
     # Leave requests for this teacher
-    from .models import LeaveRequest, SubstituteTimetable
+    from .models import LeaveRequest, SubstituteTimetable, MarksDocument
     from datetime import date
     leave_requests = LeaveRequest.objects.filter(teacher=request.user).order_by('-created_at')
-    
+
+    # Marks documents
+    marks_docs = MarksDocument.objects.filter(teacher=request.user).order_by('-uploaded_at')
+
     # Substitutions for today (used in rendering timetable logic overriden names)
     subs_today = SubstituteTimetable.objects.filter(date=date.today())
     
@@ -343,6 +365,7 @@ def teacher_dashboard(request):
         "assignments": assignments,
         "submissions": submissions,
         "leave_requests": leave_requests,
+        "marks_docs": marks_docs,
         "unread_notifications_count": unread_notifications_count
     })
 
@@ -363,9 +386,17 @@ def hod_dashboard(request):
     all_classes = ['CPS1', 'CPS2', 'CPS3', 'CPS4', 'CPS5', 'CPS6']
     
     from .models import LeaveRequest, SubstituteTimetable, HODAttendanceDoc
+    from datetime import date, timedelta
+    
     leave_requests = LeaveRequest.objects.all().order_by('-created_at')
     substitutions = SubstituteTimetable.objects.all().order_by('-date', 'original_timetable__class_name', 'period_number')
     hod_attendance_docs = HODAttendanceDoc.objects.filter(hod=request.user).order_by('-uploaded_at')
+
+    has_pending_leaves = leave_requests.filter(status='Pending').exists()
+    
+    today = date.today()
+    tomorrow = today + timedelta(days=1)
+    has_new_substitutions = substitutions.filter(date__in=[today, tomorrow]).exists()
 
     return render(request, 'accounts/hod_dashboard.html', {
         "timetable": timetable,
@@ -377,7 +408,9 @@ def hod_dashboard(request):
         "leave_requests": leave_requests,
         "substitutions": substitutions,
         "hod_attendance_docs": hod_attendance_docs,
-        "all_classes": all_classes
+        "all_classes": all_classes,
+        "has_pending_leaves": has_pending_leaves,
+        "has_new_substitutions": has_new_substitutions
     })
 
 
@@ -612,6 +645,31 @@ def submit_assignment(request):
     return redirect(f"{reverse('student_dashboard')}?section=assignments")
 
 @login_required(login_url="login")
+def upload_marks(request):
+    if request.method == "POST":
+        student_class = request.POST.get("student_class")
+        subject = request.POST.get("subject")
+        doc_type = request.POST.get("doc_type")
+        title = request.POST.get("title")
+        document = request.FILES.get("document")
+
+        if student_class and subject and doc_type and title and document:
+            from .models import MarksDocument
+            MarksDocument.objects.create(
+                teacher=request.user,
+                student_class=student_class,
+                subject=subject,
+                doc_type=doc_type,
+                title=title,
+                document=document
+            )
+            messages.success(request, f"{doc_type} marks ({title}) uploaded successfully!")
+        else:
+            messages.error(request, "Failed to upload. Missing required fields.")
+            
+    return redirect(f"{reverse('teacher_dashboard')}?section=marks")
+
+@login_required(login_url="login")
 def request_leave(request):
     from .models import LeaveRequest
     if request.method == "POST":
@@ -698,6 +756,7 @@ def auto_schedule_substitute(request):
             
             subs_assigned = 0
             absent_teacher_notif_lines = []
+            class_notifications = {}
             
             for t_obj, p_num, replaced_subject in periods_to_sub:
                 # Build a master list of all subjects taught to this specific class across the week
@@ -772,18 +831,27 @@ def auto_schedule_substitute(request):
                         receiver=chosen_sub,
                         message=f"You have been auto-assigned to substitute for {leave_req.teacher.first_name} in {t_obj.class_name} on {leave_date.strftime('%b %d, %Y')} during Period {p_num}."
                     )
-                    
-                    # Notify the students of the class
-                    students_in_class = CustomUser.objects.filter(role="student", student_class=t_obj.class_name)
-                    for student in students_in_class:
-                        import_db_Notification.objects.create(
-                            sender=request.user,
-                            receiver=student,
-                            message=f"Timetable Update: For {leave_date.strftime('%b %d, %Y')} Period {p_num}, {chosen_sub.first_name} will be substituting for {replaced_subject} ({leave_req.teacher.first_name}) with {sub_matched_subject}."
-                        )
+                    # Aggregate notifications for the students of the class
+                    if t_obj.class_name not in class_notifications:
+                        class_notifications[t_obj.class_name] = []
+                    class_notifications[t_obj.class_name].append(
+                        f"Period {p_num}: {chosen_sub.first_name} will be substituting for {replaced_subject} ({leave_req.teacher.first_name}) with {sub_matched_subject}"
+                    )
                         
                     absent_teacher_notif_lines.append(f"Period {p_num} ({t_obj.class_name}): {chosen_sub.first_name} with {sub_matched_subject}")
                     subs_assigned += 1
+                    
+            # Now send the aggregated notifications to students
+            import_db_Notification = Notification
+            for cls_name, lines in class_notifications.items():
+                students_in_class = CustomUser.objects.filter(role="student", student_class=cls_name)
+                lines_str = " | ".join(lines)
+                for student in students_in_class:
+                    import_db_Notification.objects.create(
+                        sender=request.user,
+                        receiver=student,
+                        message=f"Timetable Updates for {leave_date.strftime('%b %d, %Y')}: {lines_str}"
+                    )
                     
             if subs_assigned == len(periods_to_sub):
                 leave_req.status = "Auto-Scheduled"
@@ -812,11 +880,12 @@ def auto_schedule_substitute(request):
 
 
 @login_required(login_url="login")
-def profile_view(request):
+def update_profile(request):
     if request.method == "POST":
         first_name = request.POST.get('first_name')
         last_name = request.POST.get('last_name')
         email = request.POST.get('email')
+        phone_number = request.POST.get('phone_number')
         
         user = request.user
         if first_name is not None:
@@ -825,16 +894,30 @@ def profile_view(request):
             user.last_name = last_name
         if email is not None:
             user.email = email
+        if phone_number is not None:
+            user.phone_number = phone_number
+            
+        if 'profile_photo' in request.FILES:
+            user.profile_photo = request.FILES['profile_photo']
             
         user.save()
         messages.success(request, "Profile updated successfully.")
         
-        referer = request.META.get('HTTP_REFERER')
-        if referer:
-            return redirect(referer)
-        return redirect('profile')
+    referer = request.META.get('HTTP_REFERER')
+    if referer:
+        if 'section=' not in referer:
+            if '?' in referer:
+                referer += "&section=profile"
+            else:
+                referer += "?section=profile"
+        return redirect(referer)
         
-    return render(request, 'accounts/profile.html', {'user': request.user})
+    if request.user.role == 'student':
+        return redirect('student_dashboard')
+    elif request.user.role == 'teacher':
+        return redirect('teacher_dashboard')
+    else:
+        return redirect('hod_dashboard')
 
 @login_required(login_url="login")
 def delete_notification(request, notif_id):
@@ -868,16 +951,28 @@ def delete_multiple_notifications(request):
 
 @login_required(login_url="login")
 def delete_leave_request(request, leave_id):
-    from .models import LeaveRequest, SubstituteTimetable
+    from .models import LeaveRequest, SubstituteTimetable, Notification
+    from django.db.models import Q
     try:
         leave_req = LeaveRequest.objects.get(id=leave_id, teacher=request.user)
+        
+        date_str = leave_req.leave_date.strftime('%b %d, %Y')
+        teacher_name = leave_req.teacher.first_name
+        
+        # Delete related auto-scheduled notifications for this leave date and teacher
+        Notification.objects.filter(
+            Q(message__contains=f"substitute for {teacher_name}") |
+            Q(message__contains=f"({teacher_name}) with") |
+            Q(receiver=leave_req.teacher, message__startswith=f"Your leave for {date_str} has been approved.")
+        ).filter(message__contains=date_str).delete()
+
         # Also clean up any substitute assignments mapped to this leave request's date
         SubstituteTimetable.objects.filter(
             absent_teacher=request.user, 
             date=leave_req.leave_date
         ).delete()
         leave_req.delete()
-        messages.success(request, "Leave request and any scheduled substitutions have been deleted.")
+        messages.success(request, "Leave request, scheduled substitutions, and related notifications have been deleted.")
     except LeaveRequest.DoesNotExist:
         messages.error(request, "Leave request not found or unauthorized.")
         
@@ -909,3 +1004,16 @@ def delete_attendance_doc(request, doc_id):
         
     from django.urls import reverse
     return redirect(f"{reverse('teacher_dashboard')}?section=attendance")
+
+@login_required(login_url="login")
+def delete_marks(request, doc_id):
+    from .models import MarksDocument
+    try:
+        doc = MarksDocument.objects.get(id=doc_id, teacher=request.user)
+        doc.delete()
+        messages.success(request, f"{doc.doc_type} document deleted.")
+    except MarksDocument.DoesNotExist:
+        messages.error(request, "Document not found or unauthorized.")
+        
+    from django.urls import reverse
+    return redirect(f"{reverse('teacher_dashboard')}?section=marks")

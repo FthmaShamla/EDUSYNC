@@ -136,7 +136,13 @@
             <!-- Left Column -->
             <div>
                 <div class="card">
-                    <div class="avatar"><i class="fas fa-user"></i></div>
+                    <div class="avatar">
+                        {% if user.profile_photo %}
+                            <img src="{{ user.profile_photo.url }}" alt="Profile Photo" style="width: 100%; height: 100%; border-radius: 50%; object-fit: cover;">
+                        {% else %}
+                            <i class="fas fa-user"></i>
+                        {% endif %}
+                    </div>
                     <div class="user-name">{{ user.first_name }} {{ user.last_name }}</div>
                     <div class="user-role">{{ user.role }}</div>
                     <button class="update-btn" onclick="document.getElementById('editProfileForm').scrollIntoView({behavior: 'smooth'})">Edit Profile Details</button>
@@ -152,6 +158,9 @@
                             </span>
                         </li>
                         <li><span class="info-label">Department:</span> <span class="info-value">{{ user.department|default:"N/A" }}</span></li>
+                        <li><span class="info-label">Email:</span> <span class="info-value">{{ user.email|default:"N/A" }}</span></li>
+                        <li><span class="info-label">Phone:</span> <span class="info-value">{{ user.phone_number|default:"N/A" }}</span></li>
+                        <li><span class="info-label">Last Login:</span> <span class="info-value">{{ user.last_login|date:"M d, Y h:i A"|default:"Never" }}</span></li>
                         {% if user.role == 'student' %}
                         <li><span class="info-label">Class:</span> <span class="info-value">{{ user.student_class }}</span></li>
                         {% elif user.role == 'teacher' %}
@@ -192,7 +201,7 @@
                 
                 <div class="card" id="editProfileForm">
                     <h3 style="margin-top:0; font-size:1.3rem; margin-bottom: 25px; color: #e5e7eb;">Edit Profile Details</h3>
-                    <form method="POST" action="{% url 'profile' %}">
+                    <form method="POST" action="{% url 'update_profile' %}" enctype="multipart/form-data">
                         {% csrf_token %}
                         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
                             <div class="edit-form-group">
@@ -207,6 +216,14 @@
                         <div class="edit-form-group">
                             <label>Email Address</label>
                             <input type="email" name="email" value="{{ user.email }}">
+                        </div>
+                        <div class="edit-form-group">
+                            <label>Phone Number</label>
+                            <input type="text" name="phone_number" value="{{ user.phone_number|default:'' }}">
+                        </div>
+                        <div class="edit-form-group">
+                            <label>Profile Photo</label>
+                            <input type="file" name="profile_photo" accept="image/*" style="padding: 10px; cursor: pointer;">
                         </div>
                         <div style="margin-top:30px; text-align:right;">
                             <button type="submit" class="update-btn" style="width:auto; padding: 12px 35px; display: inline-block;">Save Changes</button>
